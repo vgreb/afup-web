@@ -25,31 +25,32 @@
                 </tr>
             </thead>
             <tbody>
-            {% for invoice in pendingBankwires %}
+            {% for virement in pendingBankwires %}
+                {% set facture = virement.facture %}
                 <tr>
                     <td>
-                        {{ invoice['invoices'].reference }}
+                        {{ facture.reference }}
                     </td>
                     <td>
-                        {{ invoice['invoices'].company }}
+                        {{ facture.societe }}
                     </td>
                     <td>
-                        {{ invoice['invoices'].amount }}
+                        {{ facture.montant }}
                     </td>
                     <td>
-                        {% if invoice['invoices'].invoiceDate %}
-                            {{ invoice['invoices'].invoiceDate|date('d/m/Y') }}
+                        {% if facture.dateFacture %}
+                            {{ facture.dateFacture|date('d/m/Y') }}
                         {% else %}
                             n/a
                         {% endif %}
                     </td>
                     <td>
-                    {% for ticket in invoice['.aggregation']['inscriptions'] %}
+                    {% for ticket in virement.inscriptions %}
                         {{ ticket.label }}<br />
                     {% endfor %}
                     </td>
                     <td class="right aligned">
-                        <button class="ui button" type="submit" name="bankwireReceived" value="{{ invoice['invoices'].reference }}">Virement reçu</button>
+                        <button class="ui button" type="submit" name="bankwireReceived" value="{{ facture.reference }}">Virement reçu</button>
                     </td>
                 </tr>
             {% endfor %}

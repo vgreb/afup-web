@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AppBundle\Payment;
 
 use AppBundle\Event\Model\Event;
-use AppBundle\Event\Model\Invoice;
+use AppBundle\Event\Entity\Facture;
 use Symfony\Component\Routing\RouterInterface;
 
 class PayboxFactory
@@ -46,7 +46,7 @@ class PayboxFactory
         return $paybox->generate($now, $billing);
     }
 
-    public function createPayboxForTicket(Invoice $invoice, Event $event, $amount): string
+    public function createPayboxForTicket(Facture $facture, Event $event, $amount): string
     {
         $paybox = $this->getPaybox();
 
@@ -57,15 +57,15 @@ class PayboxFactory
 
         $paybox
             ->setTotal($amount * 100) // Total de la commande, en centimes d'euros
-            ->setCmd($invoice->getReference()) // Référence de la commande
-            ->setPorteur($invoice->getEmail()) // Email du client final (Le porteur de la carte)
+            ->setCmd($facture->reference) // Référence de la commande
+            ->setPorteur($facture->email) // Email du client final (Le porteur de la carte)
             ->setUrlRetourEffectue($returnUrl)
             ->setUrlRetourRefuse($returnUrl)
             ->setUrlRetourAnnule($returnUrl)
             ->setUrlRepondreA($ipnUrl)
         ;
 
-        return $paybox->generate($now, PayboxBilling::createFromInvoice($invoice));
+        return $paybox->generate($now, PayboxBilling::createFromInvoice($facture));
     }
 
     public function getPaybox(): Paybox

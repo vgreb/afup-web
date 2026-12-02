@@ -8,9 +8,9 @@ use AppBundle\MembershipFee\MembershipFeeService;
 use AppBundle\MembershipFee\OnlinePaymentHandler;
 use AppBundle\Association\MemberType;
 use AppBundle\Event\Model\Event;
-use AppBundle\Event\Model\Invoice;
 use AppBundle\Event\Model\Repository\EventRepository;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Payment\PayboxResponse;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -29,7 +29,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class PayboxCallbackSimulatorCommand extends Command
 {
     public function __construct(
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly EventRepository $eventRepository,
         private readonly MembershipFeeService $membershipFeeService,
         private readonly OnlinePaymentHandler $onlinePaymentHandler,
@@ -120,13 +120,13 @@ class PayboxCallbackSimulatorCommand extends Command
 
     private function callInvoice(string $cmd, string $status): string
     {
-        $invoice = $this->invoiceRepository->getByReference($cmd);
-        if (!$invoice instanceof Invoice) {
+        $facture = $this->invoiceRepository->getByReference($cmd);
+        if (!$facture instanceof Facture) {
             throw new \RuntimeException(
                 sprintf('Facture non trouvée avec ce CMD: "%s"', $cmd),
             );
         }
-        $event = $this->eventRepository->get($invoice->getForumId());
+        $event = $this->eventRepository->get($facture->idForum);
         if (!$event instanceof Event) {
             throw new \RuntimeException(
                 sprintf('Inscription non trouvé avec ce CMD: "%s"', $cmd),
@@ -135,7 +135,7 @@ class PayboxCallbackSimulatorCommand extends Command
 
         $url = $this->urlGenerator->generate('ticket_paybox_callback', ['eventSlug' => $event->getPath()]);
 
-        return $this->buildUrl($url, $invoice->getAmount(), $cmd, $status);
+        return $this->buildUrl($url, $facture->montant, $cmd, $status);
     }
 
     private function buildUrl(string $baseUrl, float $amount, string $cmd, string $state): string

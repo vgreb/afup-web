@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AppBundle\Payment;
 
-use AppBundle\Event\Model\Invoice;
+use AppBundle\Event\Entity\Facture;
 use League\ISO3166\ISO3166;
 
 class PayboxBilling
@@ -79,8 +79,8 @@ class PayboxBilling
         }
     }
 
-    public static function createFromInvoice(Invoice $invoice): self
+    public static function createFromInvoice(Facture $facture): self
     {
-        return new self($invoice->getFirstname(), $invoice->getLastname(), $invoice->getAddress(), $invoice->getZipcode(), $invoice->getCity(), $invoice->getCountryId());
+        return new self($facture->prenom, $facture->nom, $facture->adresse, $facture->codePostal, $facture->ville, $facture->idPays);
     }
 }

@@ -9,8 +9,8 @@ use AppBundle\Association\Model\User;
 use AppBundle\Association\UserMembership\SeniorityComputer;
 use AppBundle\Event\Entity\Repository\TicketTypeRepository;
 use AppBundle\Event\Model\Event;
-use AppBundle\Event\Model\Invoice;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use AppBundle\Event\Entity\TicketType;
@@ -23,7 +23,7 @@ readonly class RegistrationsExportGenerator
         private OfficeFinder $officeFinder,
         private SeniorityComputer $seniorityComputer,
         private TicketRepository $ticketRepository,
-        private InvoiceRepository $invoiceRepository,
+        private FactureRepository $invoiceRepository,
         private UserRepository $userRepository,
         private TicketTypeRepository $ticketTypeRepository,
     ) {}
@@ -79,8 +79,8 @@ readonly class RegistrationsExportGenerator
                 continue;
             }
 
-            $invoice = $this->invoiceRepository->getByReference($ticket->getReference());
-            if (!$invoice instanceof Invoice) {
+            $facture = $this->invoiceRepository->getByReference((string) $ticket->getReference());
+            if (!$facture instanceof Facture) {
                 continue;
             }
 
@@ -91,17 +91,17 @@ readonly class RegistrationsExportGenerator
             }
 
             if (null === ($office = $ticket->getNearestOffice())) {
-                $office = $this->officeFinder->findOffice($invoice, $user);
+                $office = $this->officeFinder->findOffice($facture, $user);
             }
 
             $dateInscription = $ticket->getDate();
 
             yield [
                 'id' => $ticket->getId(),
-                'reference' => $invoice->getReference(),
+                'reference' => $facture->reference,
                 'prenom' => $ticket->getFirstname(),
                 'nom' => $ticket->getLastname(),
-                'societe' => $invoice->getCompany(),
+                'societe' => $facture->societe,
                 'tags' => $this->extractAndCleanTags($ticket->getComments()),
                 'type_pass' => $this->getTypePass($ticketType),
                 'email' => $ticket->getEmail(),
@@ -109,9 +109,9 @@ readonly class RegistrationsExportGenerator
                 'office' => $office,
                 'distance' => null,
                 'error' => null,
-                'city' => null !== $user ? $user->getCity() : $invoice->getCity(),
-                'zip_code' => null !== $user ? $user->getZipCode() : $invoice->getZipCode(),
-                'country' => null !== $user ? $user->getCountry() : $invoice->getCountryId(),
+                'city' => null !== $user ? $user->getCity() : $facture->ville,
+                'zip_code' => null !== $user ? $user->getZipCode() : $facture->codePostal,
+                'country' => null !== $user ? $user->getCountry() : $facture->idPays,
                 'date_inscription' => $dateInscription ? $dateInscription->format('Y-m-d') : null,
             ];
         }

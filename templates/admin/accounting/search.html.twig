@@ -170,7 +170,7 @@
             </div>
             {% endif %}
 
-            {% if results.eventsInvoices.count > 0 %}
+            {% if results.eventsInvoices|length > 0 %}
             <div class="ui segment">
                 <h2 class="ui header">Factures Forum</h2>
 
@@ -188,24 +188,25 @@
                     </tr>
                     </thead>
                     <tbody>
-                    {% for invoice in results.eventsInvoices %}
+                    {% for resultat in results.eventsInvoices %}
+                    {% set facture = resultat.facture %}
                     <tr>
-                        <td>{{ invoice.reference }}</td>
-                        <td class="right aligned">{{ invoice.montant|number_format(2, '.', ' ') }}</td>
-                        <td>{{ invoice.date_reglement|date('d/m/Y') }}</td>
+                        <td>{{ facture.reference }}</td>
+                        <td class="right aligned">{{ facture.montant|number_format(2, '.', ' ') }}</td>
+                        <td>{{ facture.dateReglement|date('d/m/Y') }}</td>
                         <td>
-                            {% if invoice.societe %}{{ invoice.societe }} /{% endif %}
-                            {{ invoice.nom }}
-                            {{ invoice.prenom }}
-                            {% if invoice.email %}&lt;{{ invoice.email}}&gt;{% endif %}
+                            {% if facture.societe %}{{ facture.societe }} /{% endif %}
+                            {{ facture.nom }}
+                            {{ facture.prenom }}
+                            {% if facture.email %}&lt;{{ facture.email}}&gt;{% endif %}
                         </td>
-                        <td>{{ invoice.autorisation }}</td>
-                        <td>{{ invoice.transaction }}</td>
-                        <td>{{ invoice.forum_titre }}</td>
+                        <td>{{ facture.autorisation }}</td>
+                        <td>{{ facture.transaction }}</td>
+                        <td>{{ resultat.titreEvenement }}</td>
                         <td class="right aligned">
-                            <a href="{{ url('admin_event_factures_download_facture', {'ref': invoice.reference}) }}"
+                            <a href="{{ url('admin_event_factures_download_facture', {'ref': facture.reference}) }}"
                                class="compact ui icon button"
-                               id="telecharger_{{ invoice.reference }}"
+                               id="telecharger_{{ facture.reference }}"
                             >
                                 <i class="file pdf icon"></i>
                             </a>

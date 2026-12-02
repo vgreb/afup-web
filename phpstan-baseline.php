@@ -1778,30 +1778,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/EventAction.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$reference of method AppBundle\\\\Event\\\\Invoice\\\\EventInvoicePdfGenerator\\:\\:generateQuote\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Facturation/DownloadDevisAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$reference of method AppBundle\\\\Event\\\\Invoice\\\\EventInvoicePdfGenerator\\:\\:generateInvoice\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Facturation/DownloadFactureAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$eventId of method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:getByEventId\\(\\) expects int, int\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Facturation/ListFacturesAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$reference of method AppBundle\\\\Event\\\\Invoice\\\\EventInvoiceMailer\\:\\:send\\(\\) expects string, string\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Facturation/SendFactureAction.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Parameter \\#2 \\$value of class Symfony\\\\Component\\\\Security\\\\Csrf\\\\CsrfToken constructor expects string\\|null, bool\\|float\\|int\\|string\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
@@ -1970,116 +1946,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/StatsAction.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot call method getAmount\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getForumId\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getId\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getInvoiceStatus\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getLabel\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getPaymentDate\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getStatus\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getTicketTypeId\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setAmount\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setDate\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setForumId\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setInvoice\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setInvoiceDate\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setReference\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setStatus\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setTicketEventType\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot use array destructuring on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonArray',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$entity of method CCMBenchmark\\\\Ting\\\\Repository\\\\Repository\\<AppBundle\\\\Event\\\\Model\\\\Invoice\\>\\:\\:save\\(\\) expects AppBundle\\\\Event\\\\Model\\\\Invoice, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$entity of method CCMBenchmark\\\\Ting\\\\Repository\\\\Repository\\<AppBundle\\\\Event\\\\Model\\\\Ticket\\>\\:\\:save\\(\\) expects AppBundle\\\\Event\\\\Model\\\\Ticket, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
 ];
@@ -2090,74 +1958,14 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$label of method AppBundle\\\\Event\\\\Invoice\\\\EventInvoiceReferenceGenerator\\:\\:generate\\(\\) expects string, mixed given\\.$#',
+	'message' => '#^Parameter \\#1 \\$forumId of method AppBundle\\\\Event\\\\Model\\\\Ticket\\:\\:setForumId\\(\\) expects int, int\\|null given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\.\\.\\.\\$values of function sprintf expects bool\\|float\\|int\\|string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\.\\.\\.\\$values of function sprintf expects bool\\|float\\|int\\|string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/AddAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getId\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getLabel\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getStatus\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method setStatus\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Cannot use array destructuring on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonArray',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$entity of method CCMBenchmark\\\\Ting\\\\Repository\\\\Repository\\<AppBundle\\\\Event\\\\Model\\\\Invoice\\>\\:\\:save\\(\\) expects AppBundle\\\\Event\\\\Model\\\\Invoice, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$entity of method CCMBenchmark\\\\Ting\\\\Repository\\\\Repository\\<AppBundle\\\\Event\\\\Model\\\\Ticket\\>\\:\\:save\\(\\) expects AppBundle\\\\Event\\\\Model\\\\Ticket, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\.\\.\\.\\$values of function sprintf expects bool\\|float\\|int\\|string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\.\\.\\.\\$values of function sprintf expects bool\\|float\\|int\\|string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Admin/Event/Ticket/EditAction.php',
 ];
@@ -3122,12 +2930,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Event/Ticket/TicketAction.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot call method getTickets\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Event/Ticket/TicketAction.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot call method handleRequest\\(\\) on mixed\\.$#',
 	'identifier' => 'method.nonObject',
 	'count' => 1,
@@ -3171,12 +2973,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$newsletter of method AppBundle\\\\Event\\\\Model\\\\Ticket\\:\\:setNewsletter\\(\\) expects bool, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Event/Ticket/TicketAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Event/Ticket/TicketAction.php',
@@ -3920,21 +3716,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between \'@\' and mixed results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Binary operation "\\." between mixed and "\\\\n" results in an error\\.$#',
-	'identifier' => 'binaryOp.invalid',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between mixed and \' \' results in an error\\.$#',
 	'identifier' => 'binaryOp.invalid',
-	'count' => 4,
+	'count' => 2,
 	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
 ];
 $ignoreErrors[] = [
@@ -3946,7 +3730,7 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Binary operation "\\." between non\\-falsy\\-string and mixed results in an error\\.$#',
 	'identifier' => 'binaryOp.invalid',
-	'count' => 10,
+	'count' => 2,
 	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
 ];
 $ignoreErrors[] = [
@@ -3980,33 +3764,9 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot cast mixed to int\\.$#',
-	'identifier' => 'cast.int',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot cast mixed to string\\.$#',
 	'identifier' => 'cast.string',
-	'count' => 4,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Offset \'nom\' might not exist on array\\|null\\.$#',
-	'identifier' => 'offsetAccess.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Offset \'prenom\' might not exist on array\\|null\\.$#',
-	'identifier' => 'offsetAccess.notFound',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$id of method Afup\\\\Site\\\\Utils\\\\Pays\\:\\:obtenirNom\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
+	'count' => 3,
 	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
 ];
 $ignoreErrors[] = [
@@ -4016,199 +3776,7 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\.\\.\\.\\$values of function sprintf expects bool\\|float\\|int\\|string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/EventInvoicePdfGenerator.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$address with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$authorization with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$city with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$company with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$countryId with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$email with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$eventId with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$firstname with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$lastname with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$oldReference with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$paymentInfos with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$paymentType with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$reference with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$status with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$transaction with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Invoice\\\\InvoiceService\\:\\:handleInvoicing\\(\\) has parameter \\$zipcode with no type specified\\.$#',
-	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$address of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setAddress\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$authorization of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setAuthorization\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$city of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setCity\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$company of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setCompany\\(\\) expects string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$countryId of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setCountryId\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$email of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setEmail\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$firstname of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setFirstname\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$forumId of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setForumId\\(\\) expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$lastname of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setLastname\\(\\) expects string\\|null, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$paymentInfos of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setPaymentInfos\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$paymentType of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setPaymentType\\(\\) expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$reference of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setReference\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$reference of method AppBundle\\\\Event\\\\Model\\\\Repository\\\\TicketRepository\\:\\:getByReference\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$status of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setStatus\\(\\) expects int, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$transaction of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setTransaction\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$zipcode of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setZipcode\\(\\) expects string, mixed given\\.$#',
+	'message' => '#^Parameter \\#2 \\$array of function implode expects array\\<string\\>, array given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Event/Invoice/InvoiceService.php',
@@ -4236,36 +3804,6 @@ $ignoreErrors[] = [
 	'identifier' => 'missingType.parameter',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Event.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:getTickets\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Invoice.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setTickets\\(\\) has parameter \\$tickets with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Invoice.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Property AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:\\$tickets \\(array\\<AppBundle\\\\Event\\\\Model\\\\Ticket\\>\\) does not accept array\\.$#',
-	'identifier' => 'assign.propertyType',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Invoice.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\InvoiceFactory\\:\\:createInvoiceFromSponsorTicket\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/InvoiceFactory.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$forumId of method AppBundle\\\\Event\\\\Model\\\\Invoice\\:\\:setForumId\\(\\) expects int, int\\|null given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/InvoiceFactory.php',
 ];
 $ignoreErrors[] = [
 	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Lead\\:\\:jsonSerialize\\(\\) return type has no value type specified in iterable type array\\.$#',
@@ -4526,60 +4064,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/EventStatsRepository.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:getByEventId\\(\\) return type with generic interface CCMBenchmark\\\\Ting\\\\Repository\\\\CollectionInterface does not specify its types\\: T$#',
-	'identifier' => 'missingType.generics',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:getPendingBankwires\\(\\) has no return type specified\\.$#',
-	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:getWithEventDataByReference\\(\\) return type has no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:getWithEventDataByReference\\(\\) should return array\\|null but returns mixed\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:initMetadata\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#',
-	'identifier' => 'missingType.iterableValue',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:initMetadata\\(\\) should return M of CCMBenchmark\\\\Ting\\\\Repository\\\\Metadata but returns CCMBenchmark\\\\Ting\\\\Repository\\\\Metadata\\<object\\>\\.$#',
-	'identifier' => 'return.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Event\\\\Model\\\\Repository\\\\InvoiceRepository\\:\\:searchAllPastEventsInvoices\\(\\) return type with generic interface CCMBenchmark\\\\Ting\\\\Repository\\\\CollectionInterface does not specify its types\\: T$#',
-	'identifier' => 'missingType.generics',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$databaseName of method CCMBenchmark\\\\Ting\\\\Repository\\\\Metadata\\<object\\>\\:\\:setDatabase\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#2 \\$array of function implode expects array\\<string\\>, array given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/InvoiceRepository.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset 0 on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
@@ -4820,12 +4304,6 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/TicketRepository.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot access offset \'aff\' on mixed\\.$#',
-	'identifier' => 'offsetAccess.nonOffsetAccessible',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/TicketRepository.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'sold_tickets\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 1,
@@ -4965,12 +4443,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
 	'message' => '#^Parameter \\#1 \\$ticket of class AppBundle\\\\Event\\\\Model\\\\TicketAggregate constructor expects AppBundle\\\\Event\\\\Model\\\\Ticket, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/TicketRepository.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#3 \\$invoice of class AppBundle\\\\Event\\\\Model\\\\TicketAggregate constructor expects AppBundle\\\\Event\\\\Model\\\\Invoice\\|null, mixed given\\.$#',
 	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Event/Model/Repository/TicketRepository.php',
@@ -5360,26 +4832,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Event/Ticket/RegistrationsExportGenerator.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot call method getReference\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 3,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Ticket/SponsorTicketHelper.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method AppBundle\\\\Event\\\\Ticket\\\\SponsorTicketHelper\\:\\:getRegisteredTickets\\(\\) has no return type specified\\.$#',
 	'identifier' => 'missingType.return',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Ticket/SponsorTicketHelper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$entity of method CCMBenchmark\\\\Ting\\\\Repository\\\\Repository\\<AppBundle\\\\Event\\\\Model\\\\Invoice\\>\\:\\:save\\(\\) expects AppBundle\\\\Event\\\\Model\\\\Invoice, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Event/Ticket/SponsorTicketHelper.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$reference of method AppBundle\\\\Event\\\\Model\\\\Repository\\\\TicketRepository\\:\\:getByReference\\(\\) expects string, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Event/Ticket/SponsorTicketHelper.php',
 ];

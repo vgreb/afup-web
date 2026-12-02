@@ -89,7 +89,7 @@ final class TicketTypeRepository extends EntityRepository
             $enriched[] = new TicketAggregate(
                 $ticketAggregate->ticket,
                 $ticketTypes[(int) $ticketAggregate->ticket->getTicketTypeId()] ?? null,
-                $ticketAggregate->invoice,
+                $ticketAggregate->facture,
                 $ticketAggregate->lastSubscription,
             );
         }

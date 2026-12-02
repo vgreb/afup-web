@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace AppBundle\Event\Model\Repository;
 
 use AppBundle\Association\Genre;
+use AppBundle\Event\Entity\Facture;
 use AppBundle\Event\Model\Event;
-use AppBundle\Event\Model\Invoice;
 use AppBundle\Event\Model\Ticket;
 use AppBundle\Event\Model\TicketAggregate;
 use AppBundle\Event\Entity\TicketType;
@@ -108,7 +108,7 @@ class TicketRepository extends Repository implements MetadataInitializer
         return $results;
     }
 
-    public function getByInvoiceWithDetail(Invoice $invoice)
+    public function getByInvoiceWithDetail(Facture $facture)
     {
         // Le tarif d'évènement est hydraté par Ting via un JOIN : l'entité Doctrine
         // TicketEventType est ré-attachée au ticket (TicketEventTypeHydrationRepository).
@@ -125,7 +125,7 @@ class TicketRepository extends Repository implements MetadataInitializer
             JOIN afup_forum_tarif_event tarif_event ON tarif_event.id_tarif = inscriptions.type_inscription AND tarif_event.id_event = inscriptions.id_forum
             WHERE inscriptions.reference = :ref
             ',
-        )->setParams(['ref' => $invoice->getReference()])->query(
+        )->setParams(['ref' => $facture->reference])->query(
             $this->getCollection(
                 new HydratorSingleObject()
                 ->mapObjectTo('tarif_event', 'inscriptions', 'setTicketEventType'),
@@ -206,9 +206,9 @@ class TicketRepository extends Repository implements MetadataInitializer
      */
     public function getByEventWithAll(Event $event, ?string $search, ?string $sortKey, ?string $sortDirection): array
     {
-        // Le type de tarif n'est plus hydraté par Ting : il est rechargé via Doctrine
-        // avec TicketTypeRepository::enrichTicketAggregates().
-        $sql = 'SELECT ticket.*, aff.*,
+        // Le type de tarif et la facture ne sont plus hydratés par Ting : ils sont rechargés via Doctrine
+        // avec TicketTypeRepository::enrichTicketAggregates() et FactureRepository::enrichTicketAggregates().
+        $sql = 'SELECT ticket.*,
         CASE WHEN ticket.id_member IS NOT NULL
         THEN (SELECT MAX(ac.date_fin) AS last_subscription
               FROM afup_cotisations ac
@@ -256,7 +256,7 @@ class TicketRepository extends Repository implements MetadataInitializer
             $aggregates[] = new TicketAggregate(
                 $row['ticket'],
                 null,
-                $row['aff'],
+                null,
                 $row[0]->last_subscription ? new \DateTimeImmutable('@' . $row[0]->last_subscription) : null,
             );
         }

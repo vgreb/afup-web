@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AppBundle\Event\Model;
 
+use AppBundle\Event\Entity\Facture;
 use AppBundle\Event\Entity\TicketType;
 
 final readonly class TicketAggregate
@@ -12,7 +13,8 @@ final readonly class TicketAggregate
         public Ticket $ticket,
         // Renseigné via Doctrine par TicketTypeRepository::enrichTicketAggregates()
         public ?TicketType $ticketType,
-        public ?Invoice $invoice,
+        // Renseigné via Doctrine par FactureRepository::enrichTicketAggregates()
+        public ?Facture $facture,
         public ?\DateTimeImmutable $lastSubscription,
     ) {}
 }

@@ -6,8 +6,8 @@ namespace AppBundle\Controller\Admin\Event\Facturation;
 
 use AppBundle\AuditLog\Audit;
 use AppBundle\Event\Invoice\InvoiceService;
-use AppBundle\Event\Model\Invoice;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,16 +18,16 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class IssueFactureAction extends AbstractController
 {
     public function __construct(
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly InvoiceService $invoiceService,
         private readonly Audit $audit,
     ) {}
 
     public function __invoke(Request $request): Response
     {
-        $reference = $request->query->get('ref');
+        $reference = $request->query->getString('ref');
         $facture = $this->invoiceRepository->getByReference($reference);
-        if (!$facture instanceof Invoice) {
+        if (!$facture instanceof Facture) {
             throw new NotFoundHttpException("Cette facture n'existe pas");
         }
 

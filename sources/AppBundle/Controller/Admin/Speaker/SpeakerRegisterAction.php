@@ -7,7 +7,8 @@ namespace AppBundle\Controller\Admin\Speaker;
 use AppBundle\AuditLog\Audit;
 use AppBundle\Event\AdminEventSelection;
 use AppBundle\Event\Invoice\InvoiceService;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\SpeakerRepository;
 use AppBundle\Event\Model\Repository\TalkRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
@@ -29,7 +30,7 @@ class SpeakerRegisterAction extends AbstractController
         private readonly TalkRepository $talkRepository,
         private readonly TicketRepository $ticketRepository,
         private readonly InvoiceService $invoiceService,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly Audit $audit,
     ) {}
 
@@ -49,9 +50,7 @@ class SpeakerRegisterAction extends AbstractController
 
             foreach ($speakers as $speaker) {
                 $reference = 'GENCONF-' . $event->getId() . '-' . $speaker->getId() . '-' . Ticket::TYPE_SPEAKER;
-                $invoice = $this->invoiceRepository->getByReference($reference);
-
-                if ($invoice) {
+                if ($this->invoiceRepository->getByReference($reference) instanceof Facture) {
                     continue;
                 }
 
@@ -85,7 +84,7 @@ class SpeakerRegisterAction extends AbstractController
                         Ticket::PAYMENT_NONE,
                         '',
                         null,
-                        $speaker->getEmail(),
+                        (string) $speaker->getEmail(),
                         $speaker->getCompany(),
                         $speaker->getLastname(),
                         $speaker->getFirstname(),
@@ -93,7 +92,7 @@ class SpeakerRegisterAction extends AbstractController
                         '',
                         '',
                         'FR',
-                        $event->getId(),
+                        (int) $event->getId(),
                         null,
                         '',
                         '',

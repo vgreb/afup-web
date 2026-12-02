@@ -10,14 +10,14 @@ use AppBundle\Email\Mailer\Mailer;
 use AppBundle\Email\Mailer\MailUser;
 use AppBundle\Email\Mailer\MailUserFactory;
 use AppBundle\Email\Mailer\Message;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class EventInvoiceMailer
 {
     public function __construct(
         private readonly EventInvoicePdfGenerator $pdfGenerator,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly Mailer $mailer,
         private readonly InvoiceService $invoiceService,
         #[Autowire('%kernel.project_dir%/htdocs/cache/')]
@@ -26,8 +26,8 @@ class EventInvoiceMailer
 
     public function send(string $reference): bool
     {
-        $invoice = $this->invoiceRepository->getByReference($reference);
-        if ($invoice === null) {
+        $facture = $this->invoiceRepository->getByReference($reference);
+        if ($facture === null) {
             return false;
         }
 
@@ -37,7 +37,7 @@ class EventInvoiceMailer
         $message = new Message(
             'Facture évènement AFUP',
             MailUserFactory::afup(),
-            new MailUser($invoice->getEmail(), sprintf('%s %s', $invoice->getFirstname(), $invoice->getLastname())),
+            new MailUser($facture->email, sprintf('%s %s', $facture->prenom, $facture->nom)),
         );
 
         $this->mailer->renderTemplate($message, 'mail_templates/facture-forum.html.twig', [
@@ -58,7 +58,7 @@ class EventInvoiceMailer
         @unlink($cheminFacture);
 
         if ($ok) {
-            $this->invoiceService->markAsInvoiced($invoice);
+            $this->invoiceService->markAsInvoiced($facture);
         }
 
         return $ok;

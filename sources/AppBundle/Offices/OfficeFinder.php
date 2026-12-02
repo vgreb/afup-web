@@ -6,7 +6,7 @@ namespace AppBundle\Offices;
 
 use AppBundle\Antennes\Entity\Repository\AntenneRepository;
 use AppBundle\Association\Model\User;
-use AppBundle\Event\Model\Invoice;
+use AppBundle\Event\Entity\Facture;
 use Geocoder\Geocoder;
 use Geocoder\Model\AddressCollection;
 use Geocoder\Model\Coordinates;
@@ -22,16 +22,16 @@ class OfficeFinder
         private readonly AntenneRepository $antenneRepository,
     ) {}
 
-    public function findOffice(Invoice $invoice, ?User $user = null): ?string
+    public function findOffice(Facture $facture, ?User $user = null): ?string
     {
-        $infos = $this->findInfos($invoice, $user);
+        $infos = $this->findInfos($facture, $user);
 
         return $infos['office'] ?? null;
     }
 
-    protected function findInfos(Invoice $invoice, ?User $user = null): array
+    protected function findInfos(Facture $facture, ?User $user = null): array
     {
-        $coordinates = $this->findCoordinates($invoice, $user);
+        $coordinates = $this->findCoordinates($facture, $user);
 
         $infos = [];
 
@@ -54,7 +54,7 @@ class OfficeFinder
         return $infos;
     }
 
-    protected function findCoordinates(Invoice $invoice, ?User $user = null): ?Coordinates
+    protected function findCoordinates(Facture $facture, ?User $user = null): ?Coordinates
     {
         if ($user instanceof User) {
             if ($user->getCountry() !== 'FR') {
@@ -68,9 +68,9 @@ class OfficeFinder
             ]);
         } else {
             $addressCollection = $this->geocodeAddresses([
-                $invoice->getZipCode() . ' ' . $invoice->getCity() . ' ' . $invoice->getCountryId(),
-                $invoice->getZipCode() . ' ' . $invoice->getCity(),
-                $invoice->getCity(),
+                $facture->codePostal . ' ' . $facture->ville . ' ' . $facture->idPays,
+                $facture->codePostal . ' ' . $facture->ville,
+                $facture->ville,
             ]);
         }
 

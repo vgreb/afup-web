@@ -12,14 +12,15 @@ use AppBundle\Association\Model\User;
 use AppBundle\Controller\Event\EventActionHelper;
 use AppBundle\Event\Entity\BilleteriePrivee;
 use AppBundle\Event\Entity\Repository\BilleteriePriveeRepository;
-use AppBundle\Event\Model\Invoice;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Invoice\InvoiceService;
 use AppBundle\Event\Entity\Repository\TicketEventTypeRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use AppBundle\Event\Ticket\PurchaseTypeFactory;
 use AppBundle\Security\Authentication;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Webmozart\Assert\Assert;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,7 +28,7 @@ final class TicketAction extends AbstractController
 {
     public function __construct(
         private readonly PurchaseTypeFactory $purchaseTypeFactory,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly InvoiceService $invoiceService,
         private readonly TicketRepository $ticketRepository,
         private readonly EventActionHelper $eventActionHelper,
         private readonly TicketEventTypeRepository $ticketEventTypeRepository,
@@ -64,16 +65,15 @@ final class TicketAction extends AbstractController
         $purchaseForm->handleRequest($request);
 
         if ($purchaseForm->isSubmitted() && $purchaseForm->isValid()) {
-            $invoiceRepository = $this->invoiceRepository;
             /**
-             * @var Invoice $invoice
+             * @var Facture $facture
              */
-            $invoice = $purchaseForm->getData();
+            $facture = $purchaseForm->getData();
 
             /**
              * @var Ticket[] $tickets
              */
-            $tickets = array_slice($invoice->getTickets(), 0, $purchaseForm->get('nbPersonnes')->getData());
+            $tickets = array_slice($facture->inscriptions, 0, $purchaseForm->get('nbPersonnes')->getData());
             $tickets[0]
                 ->setCompanyCitation($purchaseForm->get('companyCitation')->getData())
                 ->setNewsletter($purchaseForm->get('newsletterAfup')->getData())
@@ -107,16 +107,15 @@ final class TicketAction extends AbstractController
                 }
             }
 
-            $invoice->setTickets($tickets);
+            $facture->inscriptions = $tickets;
 
-            $reference = $this->referenceGenerator->generate($event->getId(), $invoice->getLabel());
-            $invoice->setReference($reference);
-            $invoiceRepository->saveWithTickets($invoice);
+            $facture->reference = $this->referenceGenerator->generate($event->getId(), $facture->getLibelle());
+            $this->invoiceService->saveWithTickets($facture);
 
             // La commande est créée : on retire uniquement le token de billetterie privée de la session
             $request->getSession()->remove('billeterie_privee_token');
 
-            return $this->redirectToRoute('ticket_payment', ['eventSlug' => $eventSlug, 'invoiceRef' => $invoice->getReference()]);
+            return $this->redirectToRoute('ticket_payment', ['eventSlug' => $eventSlug, 'invoiceRef' => $facture->reference]);
         }
 
         $totalOfSoldTicketsByMember = 0;
@@ -128,11 +127,14 @@ final class TicketAction extends AbstractController
             );
         }
 
+        $facture = $purchaseForm->getData();
+        Assert::isInstanceOf($facture, Facture::class);
+
         return $this->render('event/ticket/ticket.html.twig', [
             'event' => $event,
             'ticketForm' => $purchaseForm->createView(),
             'nbPersonnes' => $purchaseForm->get('nbPersonnes')->getData(), // If there is an error, this will open all fields
-            'maxNbPersonnes' => count($purchaseForm->getData()->getTickets()),
+            'maxNbPersonnes' => count($facture->inscriptions),
             'isSubjectedToVat' => Vat::isSubjectedToVat(new \DateTime('now')),
             'hasPricesDefinedWithVat' => $event->hasPricesDefinedWithVat(),
             'soldTicketsForMember' => $totalOfSoldTicketsByMember,

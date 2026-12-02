@@ -4,37 +4,95 @@ declare(strict_types=1);
 
 namespace AppBundle\Event\Invoice;
 
-use AppBundle\Event\Model\Invoice;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use DateTime;
+use Psr\Log\LoggerInterface;
 
 class InvoiceService
 {
     public function __construct(
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly TicketRepository $ticketRepository,
+        private readonly LoggerInterface $logger,
     ) {}
 
+    /**
+     * Enregistre une commande et ses inscriptions.
+     *
+     * La facture (Doctrine) et les inscriptions (Ting) n'utilisent pas la même connexion :
+     * si l'enregistrement des inscriptions échoue, la facture est supprimée pour ne pas
+     * laisser de commande sans inscription.
+     */
+    public function saveWithTickets(Facture $facture): void
+    {
+        $montantTotal = 0.0;
+        $inscriptions = [];
+
+        $etat = $facture->typeReglement === Ticket::PAYMENT_BANKWIRE ? Ticket::STATUS_WAITING : Ticket::STATUS_CREATED;
+        $facture->etat = $etat;
+
+        foreach ($facture->inscriptions as $inscription) {
+            if ($inscription->getTicketEventType() === null) {
+                continue;
+            }
+
+            $inscription
+                ->setTransportMode(null)
+                ->setTransportDistance(null)
+                ->setReference($facture->reference)
+                ->setDate(new DateTime())
+                ->setAmount($inscription->getTicketEventType()->price ?? 0.0)
+                ->setStatus($etat)
+                ->setInvoiceStatus(Ticket::INVOICE_TODO)
+                ->setForumId($facture->idForum)
+                ->setComments('<tag>' . implode(';', $inscription->getTags()) . '</tag>')
+            ;
+            $montantTotal += $inscription->getAmount();
+            $inscriptions[] = $inscription;
+        }
+
+        $facture->montant = $montantTotal;
+        $this->invoiceRepository->save($facture);
+
+        try {
+            $this->ticketRepository->startTransaction();
+            foreach ($inscriptions as $inscription) {
+                $this->ticketRepository->save($inscription);
+            }
+            $this->ticketRepository->commit();
+        } catch (\Throwable $exception) {
+            $this->ticketRepository->rollback();
+            $this->logger->error('Échec de l\'enregistrement des inscriptions de la commande {reference}, la facture est supprimée', [
+                'reference' => $facture->reference,
+                'exception' => $exception,
+            ]);
+            $this->invoiceRepository->delete($facture);
+
+            throw $exception;
+        }
+    }
+
     public function handleInvoicing(
-        $reference,
-        $paymentType,
-        $paymentInfos,
+        string $reference,
+        int $paymentType,
+        ?string $paymentInfos,
         ?\DateTime $paymentDate,
-        $email,
-        $company,
-        $lastname,
-        $firstname,
-        $address,
-        $zipcode,
-        $city,
-        $countryId,
-        $eventId,
-        $oldReference = null,
-        $authorization = null,
-        $transaction = null,
-        $status = Ticket::STATUS_CREATED,
+        string $email,
+        ?string $company,
+        ?string $lastname,
+        ?string $firstname,
+        string $address,
+        string $zipcode,
+        string $city,
+        string $countryId,
+        int $eventId,
+        ?string $oldReference = null,
+        ?string $authorization = null,
+        ?string $transaction = null,
+        int $status = Ticket::STATUS_CREATED,
     ): void {
         $tickets = $this->ticketRepository->getByReference($reference);
         $amount = 0.0;
@@ -42,66 +100,67 @@ class InvoiceService
             $amount = round($amount + $ticket->getAmount(), 2);
         }
         $nbTickets = count($tickets);
-        $oldInvoice = null;
+        $oldFacture = null;
         if ($oldReference === '') {
             $oldReference = null;
         }
         if (null !== $oldReference) {
-            $oldInvoice = $this->invoiceRepository->getByReference($oldReference);
+            $oldFacture = $this->invoiceRepository->getByReference($oldReference);
         }
         // Si la reference n'existe pas on l'ajoute sinon on la met à jour...
-        if ($nbTickets === 0 || null === $oldInvoice) {
-            $invoice = new Invoice();
-            $invoice->setReference($reference);
-            $invoice->setInvoice(false);
+        if ($nbTickets === 0 || null === $oldFacture) {
+            $facture = new Facture();
+            $facture->reference = $reference;
+            $facture->facturation = false;
         } else {
-            $invoice = $oldInvoice;
-            $invoice->setInvoice(true);
+            $facture = $oldFacture;
+            $facture->facturation = true;
         }
-        $invoice->setAmount($amount);
-        $invoice->setPaymentType($paymentType);
-        $invoice->setPaymentInfos($paymentInfos);
-        $invoice->setPaymentDate($paymentDate);
-        $invoice->setCompany($company);
-        $invoice->setLastname($lastname);
-        $invoice->setFirstname($firstname);
-        $invoice->setEmail($email);
-        $invoice->setAddress($address);
-        $invoice->setZipcode($zipcode);
-        $invoice->setCity($city);
-        $invoice->setCountryId($countryId);
-        $invoice->setAuthorization($authorization);
-        $invoice->setTransaction($transaction);
-        $invoice->setStatus($status);
-        $invoice->setForumId($eventId);
-        $this->invoiceRepository->save($invoice);
+        $facture->montant = $amount;
+        $facture->typeReglement = $paymentType;
+        $facture->informationsReglement = $paymentInfos;
+        $facture->dateReglement = $paymentDate;
+        $facture->societe = $company;
+        $facture->nom = $lastname;
+        $facture->prenom = $firstname;
+        $facture->email = $email;
+        $facture->adresse = $address;
+        $facture->codePostal = $zipcode;
+        $facture->ville = $city;
+        $facture->idPays = $countryId;
+        $facture->autorisation = $authorization;
+        $facture->transaction = $transaction;
+        $facture->etat = $status;
+        $facture->idForum = $eventId;
+        $this->invoiceRepository->save($facture);
         // Si on change de reference
-        if (null !== $oldInvoice && $oldReference !== $reference) {
-            $this->deleteInvoice($oldInvoice);
+        if (null !== $oldFacture && $oldReference !== $reference) {
+            $this->deleteInvoice($oldFacture);
         }
     }
 
-    public function markAsInvoiced(Invoice $invoice): void
+    public function markAsInvoiced(Facture $facture): void
     {
-        if ($invoice->getInvoice()) {
+        if ($facture->facturation) {
             return;
         }
 
-        $tickets = $this->ticketRepository->getByReference($invoice->getReference());
+        $tickets = $this->ticketRepository->getByReference($facture->reference);
         foreach ($tickets as $ticket) {
             $ticket->setInvoiceStatus(Ticket::INVOICE_SENT);
             $this->ticketRepository->save($ticket);
         }
 
-        $invoice->setInvoice(true)->setInvoiceDate(new DateTime());
-        $this->invoiceRepository->save($invoice);
+        $facture->facturation = true;
+        $facture->dateFacture = new DateTime();
+        $this->invoiceRepository->save($facture);
     }
 
-    public function deleteInvoice(Invoice $invoice): void
+    public function deleteInvoice(Facture $facture): void
     {
-        $tickets = $this->ticketRepository->getByReference($invoice->getReference());
+        $tickets = $this->ticketRepository->getByReference($facture->reference);
         if (0 === count($tickets)) {
-            $this->invoiceRepository->delete($invoice);
+            $this->invoiceRepository->delete($facture);
 
             return;
         }
@@ -109,7 +168,7 @@ class InvoiceService
         foreach ($tickets as $ticket) {
             $amount = round($amount + $ticket->getAmount(), 2);
         }
-        $invoice->setAmount($amount);
-        $this->invoiceRepository->save($invoice);
+        $facture->montant = $amount;
+        $this->invoiceRepository->save($facture);
     }
 }

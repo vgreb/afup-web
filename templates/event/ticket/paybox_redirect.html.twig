@@ -28,7 +28,7 @@
             {% if payboxResponse.successful %}
                 <p>Le paiement de votre commande s'est bien passé, merci.</p>
             {% else %}
-                    <p>Il y a eu une erreur lors de l'enregistrement de votre commande. Pour essayer à nouveau, <a href="{{ url('ticket_payment', {eventSlug: event.path, invoiceRef: invoice.reference}) }}">cliquez-ici</a></p>
+                    <p>Il y a eu une erreur lors de l'enregistrement de votre commande. Pour essayer à nouveau, <a href="{{ url('ticket_payment', {eventSlug: event.path, invoiceRef: facture.reference}) }}">cliquez-ici</a></p>
             {% endif %}
             <p>
                 Si vous avez la moindre question, n'hésitez pas à contacter <a href="mailto:bonjour@afup.org">bonjour@afup.org</a>.

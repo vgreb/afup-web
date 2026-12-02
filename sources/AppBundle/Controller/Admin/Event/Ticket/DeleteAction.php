@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace AppBundle\Controller\Admin\Event\Ticket;
 
 use AppBundle\AuditLog\Audit;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,7 +19,7 @@ final class DeleteAction extends AbstractController
 {
     public function __construct(
         private readonly TicketRepository $ticketRepository,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly Audit $audit,
     ) {}
 
@@ -29,9 +30,9 @@ final class DeleteAction extends AbstractController
             throw $this->createNotFoundException(sprintf('Ticket not found with id "%s"', $id));
         }
 
-        $invoice = $this->invoiceRepository->getByReference($id);
-        if ($invoice) {
-            $this->invoiceRepository->delete($invoice);
+        $facture = $this->invoiceRepository->getByReference((string) $id);
+        if ($facture instanceof Facture) {
+            $this->invoiceRepository->delete($facture);
         }
         $this->ticketRepository->delete($ticket);
 

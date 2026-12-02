@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace AppBundle\IntegrationTests\Event\Model\Repository;
+namespace AppBundle\IntegrationTests\Event\Entity\Repository;
 
 use Afup\Tests\Support\IntegrationTestCase;
-use AppBundle\Event\Model\Event;
-use AppBundle\Event\Model\Invoice;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
+use AppBundle\Event\Invoice\FactureAvecEvenement;
 use AppBundle\Event\Model\Ticket;
 use Doctrine\DBAL\Connection;
 
-final class InvoiceRepositoryTest extends IntegrationTestCase
+final class FactureRepositoryTest extends IntegrationTestCase
 {
-    private InvoiceRepository $invoiceRepository;
+    private FactureRepository $factureRepository;
     private Connection $connection;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->invoiceRepository = self::getContainer()->get(InvoiceRepository::class);
+        $this->factureRepository = self::getContainer()->get(FactureRepository::class);
         $this->connection = self::getContainer()->get(Connection::class);
     }
 
@@ -45,52 +45,51 @@ final class InvoiceRepositoryTest extends IntegrationTestCase
             'facturation' => 1,
         ]);
 
-        $invoice = $this->invoiceRepository->getByReference('REF-1');
+        $facture = $this->factureRepository->getByReference('REF-1');
 
-        self::assertInstanceOf(Invoice::class, $invoice);
-        self::assertSame('REF-1', $invoice->getReference());
-        self::assertEqualsWithDelta(123.45, $invoice->getAmount(), 0.001);
-        self::assertSame(1_700_000_000, $invoice->getPaymentDate()?->getTimestamp());
-        self::assertSame(1_700_086_400, $invoice->getInvoiceDate()?->getTimestamp());
-        self::assertSame(Ticket::PAYMENT_BANKWIRE, $invoice->getPaymentType());
-        self::assertSame('virement du 14/11', $invoice->getPaymentInfos());
-        self::assertSame('compta@example.com', $invoice->getEmail());
-        self::assertSame('Acme', $invoice->getCompany());
-        self::assertSame('Dupont', $invoice->getLastname());
-        self::assertSame('Jeanne', $invoice->getFirstname());
-        self::assertSame('1 rue de la Paix', $invoice->getAddress());
-        self::assertSame('75001', $invoice->getZipcode());
-        self::assertSame('Paris', $invoice->getCity());
-        self::assertSame('BE', $invoice->getCountryId());
-        self::assertSame('AUT1', $invoice->getAuthorization());
-        self::assertSame('TRX1', $invoice->getTransaction());
-        self::assertSame(Ticket::STATUS_PAID, $invoice->getStatus());
-        self::assertTrue($invoice->getInvoice());
-        self::assertSame(42, $invoice->getForumId());
+        self::assertInstanceOf(Facture::class, $facture);
+        self::assertSame('REF-1', $facture->reference);
+        self::assertEqualsWithDelta(123.45, $facture->montant, 0.001);
+        self::assertSame(1_700_000_000, $facture->dateReglement?->getTimestamp());
+        self::assertSame(1_700_086_400, $facture->dateFacture?->getTimestamp());
+        self::assertSame(Ticket::PAYMENT_BANKWIRE, $facture->typeReglement);
+        self::assertSame('virement du 14/11', $facture->informationsReglement);
+        self::assertSame('compta@example.com', $facture->email);
+        self::assertSame('Acme', $facture->societe);
+        self::assertSame('Dupont', $facture->nom);
+        self::assertSame('Jeanne', $facture->prenom);
+        self::assertSame('1 rue de la Paix', $facture->adresse);
+        self::assertSame('75001', $facture->codePostal);
+        self::assertSame('Paris', $facture->ville);
+        self::assertSame('BE', $facture->idPays);
+        self::assertSame('AUT1', $facture->autorisation);
+        self::assertSame('TRX1', $facture->transaction);
+        self::assertSame(Ticket::STATUS_PAID, $facture->etat);
+        self::assertTrue($facture->facturation);
+        self::assertSame(42, $facture->idForum);
 
-        self::assertNull($this->invoiceRepository->getByReference('INCONNUE'));
+        self::assertNull($this->factureRepository->getByReference('INCONNUE'));
     }
 
     public function testSaveWritesDatesAsTimestamps(): void
     {
-        $invoice = (new Invoice())
-            ->setReference('REF-SAVE')
-            ->setForumId(42)
-            ->setAmount(80.5)
-            ->setPaymentType(Ticket::PAYMENT_CREDIT_CARD)
-            ->setStatus(Ticket::STATUS_CREATED)
-            ->setEmail('a@example.com')
-            ->setLastname('Martin')
-            ->setFirstname('Paul')
-            ->setAddress('2 rue Haute')
-            ->setZipcode('69001')
-            ->setCity('Lyon')
-            ->setCountryId('FR')
-            ->setInvoice(false)
-            ->setPaymentDate(new \DateTime('@1700000000'))
-        ;
+        $facture = new Facture();
+        $facture->reference = 'REF-SAVE';
+        $facture->idForum = 42;
+        $facture->montant = 80.5;
+        $facture->typeReglement = Ticket::PAYMENT_CREDIT_CARD;
+        $facture->etat = Ticket::STATUS_CREATED;
+        $facture->email = 'a@example.com';
+        $facture->nom = 'Martin';
+        $facture->prenom = 'Paul';
+        $facture->adresse = '2 rue Haute';
+        $facture->codePostal = '69001';
+        $facture->ville = 'Lyon';
+        $facture->idPays = 'FR';
+        $facture->facturation = false;
+        $facture->dateReglement = new \DateTime('@1700000000');
 
-        $this->invoiceRepository->save($invoice);
+        $this->factureRepository->save($facture);
 
         $row = $this->connection->fetchAssociative('SELECT * FROM afup_facturation_forum WHERE reference = ?', ['REF-SAVE']);
 
@@ -111,13 +110,13 @@ final class InvoiceRepositoryTest extends IntegrationTestCase
         $this->insertInvoice('REF-D', 42, Ticket::STATUS_CREATED, ['societe' => 'Delta']);
         $this->insertInvoice('REF-E', 43, Ticket::STATUS_PAID, ['societe' => 'Epsilon']);
 
-        self::assertSame(['REF-A', 'REF-B', 'REF-C'], $this->references($this->invoiceRepository->getByEventId(42)));
-        self::assertSame(['REF-A', 'REF-B', 'REF-C'], $this->references($this->invoiceRepository->getByEventId(42, 'societe', 'asc')));
-        self::assertSame(['REF-C', 'REF-B', 'REF-A'], $this->references($this->invoiceRepository->getByEventId(42, 'reference', 'desc')));
-        self::assertSame(['REF-B'], $this->references($this->invoiceRepository->getByEventId(42, 'date_facture', 'desc', 'Bet')));
+        self::assertSame(['REF-A', 'REF-B', 'REF-C'], $this->references($this->factureRepository->getByEventId(42)));
+        self::assertSame(['REF-A', 'REF-B', 'REF-C'], $this->references($this->factureRepository->getByEventId(42, 'societe', 'asc')));
+        self::assertSame(['REF-C', 'REF-B', 'REF-A'], $this->references($this->factureRepository->getByEventId(42, 'reference', 'desc')));
+        self::assertSame(['REF-B'], $this->references($this->factureRepository->getByEventId(42, 'date_facture', 'desc', 'Bet')));
         // La table est en utf8mb4_bin : le filtre est sensible à la casse
-        self::assertSame([], $this->references($this->invoiceRepository->getByEventId(42, 'date_facture', 'desc', 'bet')));
-        self::assertSame(['REF-C'], $this->references($this->invoiceRepository->getByEventId(42, 'date_facture', 'desc', 'REF-C')));
+        self::assertSame([], $this->references($this->factureRepository->getByEventId(42, 'date_facture', 'desc', 'bet')));
+        self::assertSame(['REF-C'], $this->references($this->factureRepository->getByEventId(42, 'date_facture', 'desc', 'REF-C')));
     }
 
     public function testGetPendingBankwiresKeepsBankwiresWithTickets(): void
@@ -137,21 +136,10 @@ final class InvoiceRepositoryTest extends IntegrationTestCase
             $this->insertTicket($reference, 42, 'Autre', 'Personne');
         }
 
-        $event = new Event();
-        $event->setId(42);
-
-        $pending = [];
-        foreach ($this->invoiceRepository->getPendingBankwires($event) as $row) {
-            $pending[$row['invoices']->getReference()] = array_map(
-                static fn(Ticket $ticket): string => $ticket->getLabel(),
-                $row['.aggregation']['inscriptions'],
-            );
-        }
-
-        self::assertSame([
-            'VIR-1' => ['Ana Durand'],
-            'VIR-2' => ['Léo Petit', 'Zoé Grand'],
-        ], $pending);
+        self::assertSame(
+            ['VIR-1', 'VIR-2'],
+            array_map(static fn(Facture $facture): string => $facture->reference, $this->factureRepository->getPendingBankwires(42)),
+        );
     }
 
     public function testGetWithEventDataByReference(): void
@@ -168,22 +156,23 @@ final class InvoiceRepositoryTest extends IntegrationTestCase
             'date_facture' => 1_700_086_400,
         ]);
 
-        $data = $this->invoiceRepository->getWithEventDataByReference('REF-PDF');
+        $resultat = $this->factureRepository->getWithEventDataByReference('REF-PDF');
 
-        self::assertIsArray($data);
-        self::assertSame('REF-PDF', $data['reference']);
-        self::assertSame('Acme', $data['societe']);
-        self::assertSame('Dupont', $data['nom']);
-        self::assertSame('Jeanne', $data['prenom']);
-        self::assertSame('1 rue de la Paix', $data['adresse']);
-        self::assertSame('75001', $data['code_postal']);
-        self::assertSame('Paris', $data['ville']);
-        self::assertSame('FR', $data['id_pays']);
-        self::assertSame(1_700_086_400, (int) $data['date_facture']);
-        self::assertSame('Forum PHP 2026', $data['event_name']);
-        self::assertSame(1, (int) $data['event_has_prices_defined_with_vat']);
+        self::assertInstanceOf(FactureAvecEvenement::class, $resultat);
+        $facture = $resultat->facture;
+        self::assertSame('REF-PDF', $facture->reference);
+        self::assertSame('Acme', $facture->societe);
+        self::assertSame('Dupont', $facture->nom);
+        self::assertSame('Jeanne', $facture->prenom);
+        self::assertSame('1 rue de la Paix', $facture->adresse);
+        self::assertSame('75001', $facture->codePostal);
+        self::assertSame('Paris', $facture->ville);
+        self::assertSame('FR', $facture->idPays);
+        self::assertSame(1_700_086_400, $facture->dateFacture?->getTimestamp());
+        self::assertSame('Forum PHP 2026', $resultat->titreEvenement);
+        self::assertTrue($resultat->prixAvecTva);
 
-        self::assertNull($this->invoiceRepository->getWithEventDataByReference('INCONNUE'));
+        self::assertNull($this->factureRepository->getWithEventDataByReference('INCONNUE'));
     }
 
     public function testSearchAllPastEventsInvoices(): void
@@ -197,31 +186,26 @@ final class InvoiceRepositoryTest extends IntegrationTestCase
         $this->insertInvoice('REF-S5', 42, Ticket::STATUS_PAID, ['societe' => 'ACME']);
 
         $results = [];
-        foreach ($this->invoiceRepository->searchAllPastEventsInvoices('Acme') as $row) {
-            $results[$row['reference']] = $row;
+        foreach ($this->factureRepository->searchAllPastEventsInvoices('Acme') as $resultat) {
+            $results[$resultat->facture->reference] = $resultat;
         }
         ksort($results);
 
         self::assertSame(['REF-S1', 'REF-S2', 'REF-S3'], array_keys($results));
-        self::assertSame('Forum PHP 2026', $results['REF-S1']['forum_titre']);
-        self::assertSame('Acme', $results['REF-S1']['societe']);
-        self::assertEqualsWithDelta(250.0, (float) $results['REF-S1']['montant'], 0.001);
-        self::assertSame(1_700_000_000, (int) $results['REF-S1']['date_reglement']);
+        self::assertSame('Forum PHP 2026', $results['REF-S1']->titreEvenement);
+        self::assertSame('Acme', $results['REF-S1']->facture->societe);
+        self::assertEqualsWithDelta(250.0, $results['REF-S1']->facture->montant, 0.001);
+        self::assertSame(1_700_000_000, $results['REF-S1']->facture->dateReglement?->getTimestamp());
     }
 
     /**
-     * @param iterable<Invoice> $invoices
+     * @param list<Facture> $factures
      *
      * @return list<string>
      */
-    private function references(iterable $invoices): array
+    private function references(array $factures): array
     {
-        $references = [];
-        foreach ($invoices as $invoice) {
-            $references[] = $invoice->getReference();
-        }
-
-        return $references;
+        return array_map(static fn(Facture $facture): string => $facture->reference, $factures);
     }
 
     /**

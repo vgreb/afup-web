@@ -41,26 +41,26 @@ class PurchaseTypeFactory
 
         $isCfpSubmitter = $user instanceof User && $this->speakerRepository->hasCFPSubmitted($event, $user->getEmail());
 
-        $invoice = $this->invoiceFactory->createInvoiceForEvent($event);
+        $facture = $this->invoiceFactory->createInvoiceForEvent($event);
         $ticket = new Ticket();
 
         if ($billeteriePrivee !== null) {
             $ticket->setSpecialPriceToken($billeteriePrivee->token);
             for ($i = 1; $i <= min($nbPlacesRestantes ?? 1, PurchaseType::MAX_NB_PERSONNES); $i++) {
-                $invoice->addTicket(clone $ticket);
+                $facture->inscriptions[] = clone $ticket;
             }
         } elseif (null !== $specialPriceToken) {
             $ticket->setSpecialPriceToken($specialPriceToken);
-            $invoice->addTicket(clone $ticket);
+            $facture->inscriptions[] = clone $ticket;
         } else {
             for ($i = 1; $i <= PurchaseType::MAX_NB_PERSONNES; $i++) {
-                $invoice->addTicket(clone $ticket);
+                $facture->inscriptions[] = clone $ticket;
             }
         }
 
         return $this->formFactory->create(
             PurchaseType::class,
-            $invoice,
+            $facture,
             ['event_id' => $event->getId(), 'member_type' => $memberType, 'is_cfp_submitter' => $isCfpSubmitter, 'special_price_token' => $specialPriceToken, 'billeterie_privee' => $billeteriePrivee, 'max_personnes' => $nbPlacesRestantes],
         );
     }

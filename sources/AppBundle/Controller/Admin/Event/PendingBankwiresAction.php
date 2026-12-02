@@ -9,8 +9,9 @@ use AppBundle\Event\Invoice\EventInvoiceMailer;
 use AppBundle\Email\Mailer\MailUser;
 use AppBundle\Event\AdminEventSelection;
 use AppBundle\Event\Model\Event;
-use AppBundle\Event\Model\Invoice;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
+use AppBundle\Event\Invoice\VirementEnAttente;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use DateTime;
@@ -27,7 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class PendingBankwiresAction extends AbstractController
 {
     public function __construct(
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly TicketRepository $ticketRepository,
         private readonly Emails $emails,
         private readonly EventDispatcherInterface $eventDispatcher,
@@ -46,17 +47,17 @@ class PendingBankwiresAction extends AbstractController
                 $request->request->get('token')))) {
                 $this->addFlash('error', 'Erreur de token CSRF, veuillez réessayer');
             } else {
-                $reference = $request->request->get('bankwireReceived');
-                $invoice = $this->invoiceRepository->getByReference($reference);
-                if ($invoice === null) {
+                $reference = $request->request->getString('bankwireReceived');
+                $facture = $this->invoiceRepository->getByReference($reference);
+                if ($facture === null) {
                     throw $this->createNotFoundException(sprintf('No invoice with this reference: "%s"', $reference));
                 }
-                $this->setInvoicePaid($event, $invoice);
+                $this->setInvoicePaid($event, $facture);
             }
         }
 
         return $this->render('admin/event/bankwires.html.twig', [
-            'pendingBankwires' => $this->invoiceRepository->getPendingBankwires($event),
+            'pendingBankwires' => $this->getVirementsEnAttente($event),
             'event' => $event,
             'title' => 'Virements en attente',
             'token' => $this->csrfTokenManager->getToken('admin_event_bankwires'),
@@ -64,16 +65,30 @@ class PendingBankwiresAction extends AbstractController
         ]);
     }
 
-    private function setInvoicePaid(Event $event, Invoice $invoice): void
+    /**
+     * @return list<VirementEnAttente>
+     */
+    private function getVirementsEnAttente(Event $event): array
     {
-        $invoice
-            ->setStatus(Ticket::STATUS_PAID)
-            ->setPaymentDate(new DateTime());
-        $this->invoiceRepository->save($invoice);
-        $tickets = $this->ticketRepository->getByReference($invoice->getReference());
+        $virements = [];
+        foreach ($this->invoiceRepository->getPendingBankwires((int) $event->getId()) as $facture) {
+            /** @var list<Ticket> $inscriptions */
+            $inscriptions = iterator_to_array($this->ticketRepository->getByReference($facture->reference), false);
+            $virements[] = new VirementEnAttente($facture, $inscriptions);
+        }
 
-        $this->invoiceMailer->send($invoice->getReference());
-        $this->addFlash('notice', sprintf('La facture %s a été marquée comme payée', $invoice->getReference()));
+        return $virements;
+    }
+
+    private function setInvoicePaid(Event $event, Facture $facture): void
+    {
+        $facture->etat = Ticket::STATUS_PAID;
+        $facture->dateReglement = new DateTime();
+        $this->invoiceRepository->save($facture);
+        $tickets = $this->ticketRepository->getByReference($facture->reference);
+
+        $this->invoiceMailer->send($facture->reference);
+        $this->addFlash('notice', sprintf('La facture %s a été marquée comme payée', $facture->reference));
 
         foreach ($tickets as $ticket) {
             $ticket

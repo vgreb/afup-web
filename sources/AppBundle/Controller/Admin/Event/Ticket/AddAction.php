@@ -8,14 +8,15 @@ use AppBundle\AuditLog\Audit;
 use AppBundle\Event\Invoice\EventInvoiceReferenceGenerator;
 use AppBundle\Event\Form\TicketAdminWithInvoiceType;
 use AppBundle\Event\Model\Event;
-use AppBundle\Event\Model\Invoice;
+use AppBundle\Event\Entity\Facture;
 use AppBundle\Event\Model\Repository\EventRepository;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use AppBundle\Event\Model\TicketOffer;
 use AppBundle\Event\Ticket\TicketOffers;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Webmozart\Assert\Assert;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -27,7 +28,7 @@ final class AddAction extends AbstractController
         private readonly TicketOffers $ticketOffers,
         private readonly TicketRepository $ticketRepository,
         private readonly EventRepository $eventRepository,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly Audit $audit,
         private readonly EventInvoiceReferenceGenerator $referenceGenerator,
     ) {}
@@ -43,13 +44,13 @@ final class AddAction extends AbstractController
         $offers = $this->ticketOffers->getAllOffersForEvent($event);
 
         $ticket = new Ticket();
-        $invoice = new Invoice();
-        $invoice->setPaymentType(Ticket::PAYMENT_NONE);
-        $invoice->setPaymentDate(new \DateTime());
+        $facture = new Facture();
+        $facture->typeReglement = Ticket::PAYMENT_NONE;
+        $facture->dateReglement = new \DateTime();
 
         $form = $this->createForm(TicketAdminWithInvoiceType::class, [
             'ticket' => $ticket,
-            'invoice' => $invoice,
+            'invoice' => $facture,
         ], [
             'event' => $event,
             'offers' => $offers,
@@ -57,7 +58,9 @@ final class AddAction extends AbstractController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            ['ticket' => $ticket, 'invoice' => $invoice] = $form->getData();
+            ['ticket' => $ticket, 'invoice' => $facture] = $form->getData();
+            Assert::isInstanceOf($ticket, Ticket::class);
+            Assert::isInstanceOf($facture, Facture::class);
 
             $ticketTypeId = $ticket->getTicketTypeId();
             $offer = array_find($offers, fn(TicketOffer $offer): bool => $offer->ticketTypeId === $ticketTypeId);
@@ -74,16 +77,15 @@ final class AddAction extends AbstractController
             $ticket->setDate(new \DateTime());
             $ticket->setReference($reference);
 
-            $invoice->setReference($reference);
-            $invoice->setAmount($ticket->getAmount());
-            $invoice->setForumId($ticket->getForumId());
-            $invoice->setStatus($ticket->getInvoiceStatus());
-            $invoice->setStatus($ticket->getStatus());
-            $invoice->setInvoice(true);
-            $invoice->setInvoiceDate($invoice->getPaymentDate());
+            $facture->reference = $reference;
+            $facture->montant = (float) $ticket->getAmount();
+            $facture->idForum = (int) $ticket->getForumId();
+            $facture->etat = (int) $ticket->getStatus();
+            $facture->facturation = true;
+            $facture->dateFacture = $facture->dateReglement;
 
             $this->ticketRepository->save($ticket);
-            $this->invoiceRepository->save($invoice);
+            $this->invoiceRepository->save($facture);
 
             $this->audit->log(sprintf("Ajout de l'inscription de %s (%d)", $ticket->getLabel(), $ticket->getId()));
             $this->addFlash('notice', "L'inscription a été ajoutée.");

@@ -6,8 +6,8 @@ namespace AppBundle\Controller\Admin\Event\Facturation;
 
 use AppBundle\AuditLog\Audit;
 use AppBundle\Event\Invoice\EventInvoiceMailer;
-use AppBundle\Event\Model\Invoice;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,15 +19,15 @@ class SendFactureAction extends AbstractController
 {
     public function __construct(
         private readonly EventInvoiceMailer $invoiceMailer,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly Audit $audit,
     ) {}
 
     public function __invoke(Request $request): Response
     {
-        $reference = $request->query->get('ref');
+        $reference = $request->query->getString('ref');
         $devis = $this->invoiceRepository->getByReference($reference);
-        if (!$devis instanceof Invoice) {
+        if (!$devis instanceof Facture) {
             throw new NotFoundHttpException("Cette facture n'existe pas");
         }
 

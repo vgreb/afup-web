@@ -1,11 +1,11 @@
 window.gtag("event", "purchase", {
-    transaction_id: "{{ invoice.reference }}",
-    value: {{ invoice.amount }},
+    transaction_id: "{{ facture.reference }}",
+    value: {{ facture.montant }},
     tax: 0,
     shipping: 0,
     currency: "EUR",
     items: [
-    {% for ticket in invoice.tickets %}
+    {% for ticket in facture.inscriptions %}
         {
             item_id: "{{ ticket.id }}",
             item_name: "{{ ticket.ticketEventType.ticketType.prettyName }}",

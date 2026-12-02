@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AppBundle\Event\Form;
 
-use AppBundle\Event\Model\Invoice;
+use AppBundle\Event\Entity\Facture;
 use AppBundle\Event\Model\Ticket;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -33,6 +33,7 @@ class TicketInvoiceType extends AbstractType
                 'required' => false,
             ])
             ->add('authorization', TextType::class, [
+                'property_path' => 'autorisation',
                 'label' => 'Autorisation',
                 'disabled' => (bool) $options['data'],
                 'required' => false,
@@ -44,40 +45,53 @@ class TicketInvoiceType extends AbstractType
             ])
 
             ->add('paymentType', ChoiceType::class, [
+                'property_path' => 'typeReglement',
                 'label' => 'Règlement',
                 'expanded' => true,
                 'row_attr' => ['class' => 'fields inline'],
                 'choices' => $paymentTypes,
             ])
             ->add('paymentInfos', TextareaType::class, [
+                'property_path' => 'informationsReglement',
                 'label' => 'Informations règlement',
                 'required' => false,
             ])
             ->add('paymentDate', DateType::class, [
+                'property_path' => 'dateReglement',
                 'label' => 'Date',
                 'required' => false,
             ])
 
             ->add('company', TextType::class, [
+                'property_path' => 'societe',
                 'label' => 'Société',
                 'required' => false,
             ])
             ->add('firstname', TextType::class, [
+                'property_path' => 'prenom',
                 'label' => 'Prénom',
             ])
             ->add('lastname', TextType::class, [
+                'property_path' => 'nom',
                 'label' => 'Nom',
             ])
             ->add('address', TextareaType::class, [
+                'property_path' => 'adresse',
+                'empty_data' => '',
                 'label' => 'Adresse',
             ])
             ->add('zipcode', TextType::class, [
+                'property_path' => 'codePostal',
+                'empty_data' => '',
                 'label' => 'Code postal',
             ])
             ->add('city', TextType::class, [
+                'property_path' => 'ville',
+                'empty_data' => '',
                 'label' => 'Ville',
             ])
             ->add('email', EmailType::class, [
+                'empty_data' => '',
                 'label' => 'Email',
             ])
         ;
@@ -86,7 +100,7 @@ class TicketInvoiceType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Invoice::class,
+            'data_class' => Facture::class,
         ]);
     }
 }

@@ -8,7 +8,7 @@ use AppBundle\Controller\Event\EventActionHelper;
 use AppBundle\Event\Invoice\EventInvoiceMailer;
 use AppBundle\Email\Emails;
 use AppBundle\Email\Mailer\MailUser;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use AppBundle\Payment\PayboxResponse;
@@ -27,7 +27,7 @@ final class PayboxCallbackAction extends AbstractController
     public function __construct(
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly Emails $emails,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly TicketRepository $ticketRepository,
         private readonly EventActionHelper $eventActionHelper,
         private readonly EventInvoiceMailer $invoiceMailer,
@@ -36,9 +36,9 @@ final class PayboxCallbackAction extends AbstractController
     public function __invoke(string $eventSlug, Request $request): Response
     {
         $event = $this->eventActionHelper->getEvent($eventSlug);
-        $invoice = $this->invoiceRepository->getByReference($request->query->get('cmd'));
+        $facture = $this->invoiceRepository->getByReference($request->query->getString('cmd'));
 
-        if ($invoice === null) {
+        if ($facture === null) {
             throw $this->createNotFoundException(sprintf('No invoice with this reference: "%s"', $request->query->get('cmd')));
         }
 
@@ -57,17 +57,15 @@ final class PayboxCallbackAction extends AbstractController
         } elseif ($payboxResponse->isErrorCode()) {
             $paymentStatus = Ticket::STATUS_DECLINED;
         }
-        $invoice
-            ->setStatus($paymentStatus)
-            ->setPaymentDate(new \DateTime())
-            ->setAuthorization($payboxResponse->getAuthorizationId())
-            ->setTransaction($payboxResponse->getTransactionId())
-        ;
-        $this->invoiceRepository->save($invoice);
-        $tickets = $this->ticketRepository->getByReference($invoice->getReference());
+        $facture->etat = $paymentStatus;
+        $facture->dateReglement = new \DateTime();
+        $facture->autorisation = $payboxResponse->getAuthorizationId();
+        $facture->transaction = $payboxResponse->getTransactionId();
+        $this->invoiceRepository->save($facture);
+        $tickets = $this->ticketRepository->getByReference($facture->reference);
 
         if ($paymentStatus === Ticket::STATUS_PAID) {
-            $this->invoiceMailer->send($invoice->getReference());
+            $this->invoiceMailer->send($facture->reference);
         }
 
         foreach ($tickets as $ticket) {

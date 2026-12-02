@@ -7,7 +7,7 @@ namespace AppBundle\Accounting;
 use AppBundle\Accounting\Entity\Repository\InvoicingRepository;
 use AppBundle\Association\Entity\Repository\CompanyMemberRepository;
 use AppBundle\Association\Model\Repository\SubscriptionRepository;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 
 class SearchResultProvider
@@ -16,7 +16,7 @@ class SearchResultProvider
         private readonly SubscriptionRepository $subscriptionRepository,
         private readonly CompanyMemberRepository $companyMemberRepository,
         private readonly TicketRepository $ticketRepository,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly InvoicingRepository $invoicingRepository,
     ) {}
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AppBundle\IntegrationTests\Event\Model\Repository;
 
 use Afup\Tests\Support\IntegrationTestCase;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Event;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
@@ -16,6 +17,7 @@ final class TicketRepositoryTest extends IntegrationTestCase
     public function testGetByEventWithAllAttachesInvoiceAndSearchesOnCompany(): void
     {
         $ticketRepository = self::getContainer()->get(TicketRepository::class);
+        $factureRepository = self::getContainer()->get(FactureRepository::class);
         $connection = self::getContainer()->get(Connection::class);
 
         $connection->insert('afup_facturation_forum', [
@@ -35,8 +37,8 @@ final class TicketRepositoryTest extends IntegrationTestCase
         $event->setId(42);
 
         $companies = static fn(array $aggregates): array => array_map(
-            static fn(TicketAggregate $aggregate): array => [$aggregate->ticket->getLastname(), $aggregate->invoice?->getCompany()],
-            $aggregates,
+            static fn(TicketAggregate $aggregate): array => [$aggregate->ticket->getLastname(), $aggregate->facture?->societe],
+            $factureRepository->enrichTicketAggregates($aggregates),
         );
 
         self::assertSame(
@@ -48,7 +50,7 @@ final class TicketRepositoryTest extends IntegrationTestCase
             $companies($ticketRepository->getByEventWithAll($event, 'acm', null, 'asc')),
         );
 
-        $aggregates = $ticketRepository->getByEventWithAll($event, 'acme', null, 'asc');
-        self::assertSame(Ticket::PAYMENT_BANKWIRE, $aggregates[0]->invoice?->getPaymentType());
+        $aggregates = $factureRepository->enrichTicketAggregates($ticketRepository->getByEventWithAll($event, 'acme', null, 'asc'));
+        self::assertSame(Ticket::PAYMENT_BANKWIRE, $aggregates[0]->facture?->typeReglement);
     }
 }

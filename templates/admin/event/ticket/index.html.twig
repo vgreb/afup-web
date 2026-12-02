@@ -65,9 +65,9 @@
                         </a>
                     </td>
                     <td>
-                        {% if a.invoice.company %}
-                            {{ a.invoice.company }}
-                            <a href="{{ path("admin_members_company_list", {filter: a.invoice.company}) }}"
+                        {% if a.facture.societe %}
+                            {{ a.facture.societe }}
+                            <a href="{{ path("admin_members_company_list", {filter: a.facture.societe}) }}"
                                data-position="right center"
                                data-tooltip="Rechercher dans les personnes morales"
                                class="compact ui icon mini button">
@@ -102,11 +102,11 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if a.invoice.paymentType == constant('AppBundle\\Event\\Model\\Ticket::PAYMENT_CREDIT_CARD') %}
+                        {% if a.facture.typeReglement == constant('AppBundle\\Event\\Model\\Ticket::PAYMENT_CREDIT_CARD') %}
                             CB
-                        {% elseif a.invoice.paymentType == constant('AppBundle\\Event\\Model\\Ticket::PAYMENT_CHEQUE') %}
+                        {% elseif a.facture.typeReglement == constant('AppBundle\\Event\\Model\\Ticket::PAYMENT_CHEQUE') %}
                             CHQ
-                        {% elseif a.invoice.paymentType == constant('AppBundle\\Event\\Model\\Ticket::PAYMENT_BANKWIRE') %}
+                        {% elseif a.facture.typeReglement == constant('AppBundle\\Event\\Model\\Ticket::PAYMENT_BANKWIRE') %}
                             VIR
                         {% endif %}
                     </td>

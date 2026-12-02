@@ -34,73 +34,73 @@
             </tr>
             </thead>
             <tbody>
-            {% for invoice in invoices %}
+            {% for facture in factures %}
                 <tr class="{{ loop.index % 2 ? 'odd' : 'even' }}">
-                    <td nowrap="nowrap">{{ invoice.invoiceDate|format_date('short') }}</td>
-                    <td>{{ invoice.reference }}</td>
-                    <td><strong>{% if invoice.company %}{{ invoice.company}}{% else %}<em style="color:#999">{{ invoice.lastname ~ ' ' ~invoice.firstname }}</em>{% endif %}</strong></td>
-                    <td class="right aligned">{{ invoice.amount }} &euro;</td>
+                    <td nowrap="nowrap">{{ facture.dateFacture|format_date('short') }}</td>
+                    <td>{{ facture.reference }}</td>
+                    <td><strong>{% if facture.societe %}{{ facture.societe}}{% else %}<em style="color:#999">{{ facture.nom ~ ' ' ~facture.prenom }}</em>{% endif %}</strong></td>
+                    <td class="right aligned">{{ facture.montant }} &euro;</td>
                     <td  class="center aligned">
-                        {% if invoice.status == 4 %}
-                            <span class="regle" title="{{ invoice.reference }}"{% if invoice.paymentDate %} alt="{{ invoice.paymentDate|format_date('short') }}"{% endif %}>Reglée{% if invoice.paymentDate %}<br/>
-                    <em style="color:#999">{{ invoice.paymentDate|format_date('short') }}</em>{% endif %}</span>
-                        {% elseif invoice.status == 6 %}
+                        {% if facture.etat == 4 %}
+                            <span class="regle" title="{{ facture.reference }}"{% if facture.dateReglement %} alt="{{ facture.dateReglement|format_date('short') }}"{% endif %}>Reglée{% if facture.dateReglement %}<br/>
+                    <em style="color:#999">{{ facture.dateReglement|format_date('short') }}</em>{% endif %}</span>
+                        {% elseif facture.etat == 6 %}
                             En attente règlement
-                        {% elseif invoice.status == 7 %}
+                        {% elseif facture.etat == 7 %}
                             Confirmée
                         {% else %}
                             --
                         {% endif %}
                     </td>
                     <td class="center aligned">
-                        {% if invoice.invoice %}
+                        {% if facture.facturation %}
                             Facturée
                         {% else %}
                             À facturer
                         {% endif %}
                     </td>
                     <td style="text-align: right" nowrap="nowrap">
-                        <a href="{{ url('admin_event_factures_download_devis', {'ref': invoice.reference}) }}"
+                        <a href="{{ url('admin_event_factures_download_devis', {'ref': facture.reference}) }}"
                            data-position="left center"
                            data-tooltip="Télécharger le devis"
                            class="compact ui icon button"
-                           id="devis_{{ invoice.reference }}"
+                           id="devis_{{ facture.reference }}"
                         >
                             <i class="warehouse icon"></i>
                         </a>
-                        {% if invoice.invoice == 0 %}
-                            <a href="{{ url('admin_event_factures_issue_facture', {'ref': invoice.reference}) }}"
+                        {% if facture.facturation == 0 %}
+                            <a href="{{ url('admin_event_factures_issue_facture', {'ref': facture.reference}) }}"
                                title="Passer à l'état facturée"
-                               id="facture_{{ invoice.reference }}"
+                               id="facture_{{ facture.reference }}"
                             >
                                 <i class="shopping cart icon"></i>
                             </a>
                         {% endif %}
-                        {% if invoice.invoice == 1 %}
-                            <a href="{{ url('admin_event_factures_send_facture', {'ref': invoice.reference}) }}"
+                        {% if facture.facturation == 1 %}
+                            <a href="{{ url('admin_event_factures_send_facture', {'ref': facture.reference}) }}"
                                data-position="left center"
                                data-tooltip="Envoyer la facture par mail"
                                class="compact ui icon button"
-                               id="email_{{ invoice.reference }}"
+                               id="email_{{ facture.reference }}"
                             >
                                 <i class="paper plane icon"></i>
                             </a>
 
-                            <a href="{{ url('admin_event_factures_download_facture', {'ref': invoice.reference}) }}"
+                            <a href="{{ url('admin_event_factures_download_facture', {'ref': facture.reference}) }}"
                                data-position="left center"
                                data-tooltip="Télécharger la facture"
                                class="compact ui icon button"
-                               id="telecharger_{{ invoice.reference }}"
+                               id="telecharger_{{ facture.reference }}"
                             >
                                 <i class="file pdf icon"></i>
                             </a>
 
-                            <a href="{{ url('admin_event_factures_delete_facture', {'ref': invoice.reference, 'token': csrf_token('event_invoice_delete')}) }}"
+                            <a href="{{ url('admin_event_factures_delete_facture', {'ref': facture.reference, 'token': csrf_token('event_invoice_delete')}) }}"
                                data-position="left center"
                                data-tooltip="Supprimer la facture"
                                class="compact ui red icon button confirmable"
-                               data-confirmable-label="Etes-vous certain de vouloir supprimer la facture de {% if invoice.company %}{{ invoice.company }}{% else %}{{ invoice.lastname ~ ' ' ~invoice.firstname }}{% endif %}?"
-                               id="supprimer_{{ invoice.reference }}"
+                               data-confirmable-label="Etes-vous certain de vouloir supprimer la facture de {% if facture.societe %}{{ facture.societe }}{% else %}{{ facture.nom ~ ' ' ~facture.prenom }}{% endif %}?"
+                               id="supprimer_{{ facture.reference }}"
                             >
                                 <i class="trash icon"></i>
                             </a>

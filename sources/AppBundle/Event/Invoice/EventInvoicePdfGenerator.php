@@ -9,14 +9,15 @@ use Afup\Site\Utils\PDF_Facture;
 use Afup\Site\Utils\Utils;
 use Afup\Site\Utils\Vat;
 use AppBundle\Compta\BankAccount\BankAccountFactory;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Facture;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 
 class EventInvoicePdfGenerator
 {
     public function __construct(
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly TicketRepository $ticketRepository,
         private readonly Pays $pays,
         private readonly BankAccountFactory $bankAccountFactory,
@@ -24,12 +25,11 @@ class EventInvoicePdfGenerator
 
     public function generateQuote(string $reference, ?string $path = null): string
     {
-        $facture = $this->invoiceRepository->getWithEventDataByReference($reference);
+        $factureAvecEvenement = $this->getFactureAvecEvenement($reference);
+        $facture = $factureAvecEvenement->facture;
         $inscriptions = $this->ticketRepository->getWithTicketTypeByReference($reference);
 
-        $dateFacture = isset($facture['date_facture']) && !empty($facture['date_facture'])
-            ? new \DateTimeImmutable('@' . $facture['date_facture'])
-            : new \DateTimeImmutable();
+        $dateFacture = $this->getDateFacture($facture);
 
         $pdf = new PDF_Facture($this->bankAccountFactory->createApplyableAt($dateFacture));
         $pdf->AddPage();
@@ -41,18 +41,16 @@ class EventInvoicePdfGenerator
         $pdf->Ln();
         $pdf->Ln();
 
-        if (empty($facture['societe'])) {
-            $facture['societe'] = $facture['nom'] . ' ' . $facture['prenom'];
-        }
+        $destinataire = $facture->societe ?: $facture->nom . ' ' . $facture->prenom;
 
         $pdf->SetFont('Arial', 'BU', 10);
         $pdf->Cell(130, 5, 'Objet : Devis n°' . $reference);
         $pdf->SetFont('Arial', '', 10);
         $pdf->Ln(10);
-        $pdf->MultiCell(130, 5, $facture['societe'] . "\n" . $facture['adresse'] . "\n" . $facture['code_postal'] . "\n" . $facture['ville'] . "\n" . $this->pays->obtenirNom($facture['id_pays']));
+        $pdf->MultiCell(130, 5, $destinataire . "\n" . $facture->adresse . "\n" . $facture->codePostal . "\n" . $facture->ville . "\n" . $this->pays->obtenirNom($facture->idPays));
 
         $pdf->Ln(15);
-        $pdf->MultiCell(180, 5, sprintf("Devis concernant votre participation au %s organisé par l'Association Française des Utilisateurs de PHP (AFUP).", $facture['event_name']));
+        $pdf->MultiCell(180, 5, sprintf("Devis concernant votre participation au %s organisé par l'Association Française des Utilisateurs de PHP (AFUP).", $factureAvecEvenement->titreEvenement));
 
         $pdf->Ln(10);
         $pdf->SetFillColor(200, 200, 200);
@@ -88,12 +86,11 @@ class EventInvoicePdfGenerator
 
     public function generateInvoice(string $reference, ?string $path = null): string
     {
-        $facture = $this->invoiceRepository->getWithEventDataByReference($reference);
+        $factureAvecEvenement = $this->getFactureAvecEvenement($reference);
+        $facture = $factureAvecEvenement->facture;
         $inscriptions = $this->ticketRepository->getWithTicketTypeByReference($reference);
 
-        $dateFacture = isset($facture['date_facture']) && !empty($facture['date_facture'])
-            ? new \DateTimeImmutable('@' . $facture['date_facture'])
-            : new \DateTimeImmutable();
+        $dateFacture = $this->getDateFacture($facture);
 
         $isSubjectedToVat = Vat::isSubjectedToVat($dateFacture);
 
@@ -107,23 +104,21 @@ class EventInvoicePdfGenerator
         $pdf->Ln();
         $pdf->Ln();
 
-        if (empty($facture['societe'])) {
-            $facture['societe'] = $facture['nom'] . ' ' . $facture['prenom'];
-        }
+        $destinataire = $facture->societe ?: $facture->nom . ' ' . $facture->prenom;
 
         $pdf->SetFont('Arial', 'BU', 10);
         $pdf->Cell(130, 5, 'Objet : Facture n°' . $reference);
         $pdf->SetFont('Arial', '', 10);
         $pdf->Ln(10);
-        $pdf->MultiCell(130, 5, $facture['societe'] . "\n" . $facture['adresse'] . "\n" . $facture['code_postal'] . "\n" . $facture['ville'] . "\n" . $this->pays->obtenirNom($facture['id_pays']));
+        $pdf->MultiCell(130, 5, $destinataire . "\n" . $facture->adresse . "\n" . $facture->codePostal . "\n" . $facture->ville . "\n" . $this->pays->obtenirNom($facture->idPays));
 
         $pdf->Ln(15);
-        $pdf->MultiCell(180, 5, sprintf("Facture concernant votre participation au %s organisé par l'Association Française des Utilisateurs de PHP (AFUP).", $facture['event_name']));
+        $pdf->MultiCell(180, 5, sprintf("Facture concernant votre participation au %s organisé par l'Association Française des Utilisateurs de PHP (AFUP).", $factureAvecEvenement->titreEvenement));
 
-        if ($facture['informations_reglement']) {
+        if ($facture->informationsReglement) {
             $pdf->Ln(10);
             $pdf->Cell(32, 5, 'Référence client : ');
-            $infos = explode("\n", (string) $facture['informations_reglement']);
+            $infos = explode("\n", $facture->informationsReglement);
             foreach ($infos as $info) {
                 $pdf->Cell(100, 5, $info);
                 $pdf->Ln();
@@ -147,7 +142,7 @@ class EventInvoicePdfGenerator
             $pdf->Ln();
             $pdf->SetFillColor(255, 255, 255);
 
-            if ($facture['event_has_prices_defined_with_vat']) {
+            if ($factureAvecEvenement->prixAvecTva) {
                 $montantHt = Vat::getRoundedWithoutVatPriceFromPriceWithVat($inscription['montant'], Utils::TICKETING_VAT_RATE);
                 $montant = $inscription['montant'];
             } else {
@@ -172,7 +167,7 @@ class EventInvoicePdfGenerator
             $total += $montant;
         }
 
-        if ($facture['type_reglement'] == 1) {
+        if ($facture->typeReglement === Ticket::PAYMENT_CHEQUE) {
             $pdf->Ln();
             $pdf->Cell(50, 5, 'FRAIS', 1);
             $pdf->Cell(100, 5, 'Paiement par chèque', 1);
@@ -200,8 +195,8 @@ class EventInvoicePdfGenerator
         $pdf->Cell(40 - ($isSubjectedToVat ? 10 : 0), 5, $this->formatValue($total, $isSubjectedToVat) . ' €', 1, 0, $isSubjectedToVat ? 'R' : 'L', 1);
 
         $pdf->Ln(15);
-        if ($facture['etat'] == 4) {
-            $type = match ($facture['type_reglement']) {
+        if ($facture->etat === Ticket::STATUS_PAID) {
+            $type = match ($facture->typeReglement) {
                 Ticket::PAYMENT_CREDIT_CARD => 'par CB',
                 Ticket::PAYMENT_CHEQUE => 'par chèque',
                 Ticket::PAYMENT_BANKWIRE => 'par virement',
@@ -209,8 +204,8 @@ class EventInvoicePdfGenerator
             };
             $pdf->SetTextColor(255, 0, 0);
             $pdf->Cell(130, 5);
-            if ($facture['type_reglement'] != Ticket::PAYMENT_NONE) {
-                $pdf->Cell(60, 5, 'Payé ' . $type . ' le ' . date('d/m/Y', (int) $facture['date_reglement']));
+            if ($facture->typeReglement !== Ticket::PAYMENT_NONE) {
+                $pdf->Cell(60, 5, 'Payé ' . $type . ' le ' . date('d/m/Y', (int) $facture->dateReglement?->getTimestamp()));
             }
             $pdf->SetTextColor(0, 0, 0);
         }
@@ -226,6 +221,26 @@ class EventInvoicePdfGenerator
         }
 
         return (string) $pdf->Output('', 'S');
+    }
+
+    private function getFactureAvecEvenement(string $reference): FactureAvecEvenement
+    {
+        $factureAvecEvenement = $this->invoiceRepository->getWithEventDataByReference($reference);
+        if (!$factureAvecEvenement instanceof FactureAvecEvenement) {
+            throw new \RuntimeException(sprintf('Facture introuvable : "%s"', $reference));
+        }
+
+        return $factureAvecEvenement;
+    }
+
+    /**
+     * Date de facture lue dans le fuseau UTC, comme avant le passage à Doctrine.
+     */
+    private function getDateFacture(Facture $facture): \DateTimeImmutable
+    {
+        $timestamp = $facture->dateFacture?->getTimestamp();
+
+        return $timestamp ? new \DateTimeImmutable('@' . $timestamp) : new \DateTimeImmutable();
     }
 
     private function truncate(string $value, int $length): string

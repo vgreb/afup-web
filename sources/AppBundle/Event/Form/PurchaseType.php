@@ -6,7 +6,7 @@ namespace AppBundle\Event\Form;
 
 use Afup\Site\Utils\Pays;
 use AppBundle\Association\Model\User;
-use AppBundle\Event\Model\Invoice;
+use AppBundle\Event\Entity\Facture;
 use AppBundle\Event\Model\Ticket;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -50,6 +50,7 @@ class PurchaseType extends AbstractType
                 'data' => 1,
             ])
             ->add('tickets', CollectionType::class, [
+                'property_path' => 'inscriptions',
                 'entry_type' => TicketType::class,
                 'prototype' => true,
                 'allow_add'    => true,
@@ -63,6 +64,7 @@ class PurchaseType extends AbstractType
                 ],
             ])
             ->add('paymentType', ChoiceType::class, [
+                'property_path' => 'typeReglement',
                 'label' => 'Règlement',
                 'choices' => [
                     'Carte bancaire' => Ticket::PAYMENT_CREDIT_CARD,
@@ -71,19 +73,21 @@ class PurchaseType extends AbstractType
                 'expanded' => true,
                 'multiple' => false,
             ])
-            ->add('firstname', TextType::class)
-            ->add('lastname', TextType::class)
+            ->add('firstname', TextType::class, ['property_path' => 'prenom'])
+            ->add('lastname', TextType::class, ['property_path' => 'nom'])
             ->add('company', TextType::class, [
+                'property_path' => 'societe',
                 'required' => false,
                 'constraints' => [
                     new Length(max: 40),
                 ],
             ])
-            ->add('email', EmailType::class)
-            ->add('address', TextType::class)
-            ->add('zipcode', TextType::class, ['label' => 'Zip code'])
-            ->add('city', TextType::class)
+            ->add('email', EmailType::class, ['empty_data' => ''])
+            ->add('address', TextType::class, ['property_path' => 'adresse', 'empty_data' => ''])
+            ->add('zipcode', TextType::class, ['property_path' => 'codePostal', 'empty_data' => '', 'label' => 'Zip code'])
+            ->add('city', TextType::class, ['property_path' => 'ville', 'empty_data' => ''])
             ->add('countryId', ChoiceType::class, [
+                'property_path' => 'idPays',
                 'label' => 'Country',
                 'choices' => array_flip($this->country->obtenirPays()),
             ])
@@ -131,7 +135,7 @@ class PurchaseType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Invoice::class,
+            'data_class' => Facture::class,
             'member_type' => TicketType::MEMBER_NOT,
             'is_cfp_submitter' => false,
             'special_price_token' => null,

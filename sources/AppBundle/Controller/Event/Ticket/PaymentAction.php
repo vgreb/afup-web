@@ -11,7 +11,7 @@ use AppBundle\Compta\BankAccount\BankAccountFactory;
 use AppBundle\Controller\Event\EventActionHelper;
 use AppBundle\Email\Emails;
 use AppBundle\Email\Mailer\MailUser;
-use AppBundle\Event\Model\Repository\InvoiceRepository;
+use AppBundle\Event\Entity\Repository\FactureRepository;
 use AppBundle\Event\Model\Repository\TicketRepository;
 use AppBundle\Event\Model\Ticket;
 use AppBundle\Payment\PayboxFactory;
@@ -28,7 +28,7 @@ final class PaymentAction extends AbstractController
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly LoggerInterface $logger,
         private readonly Emails $emails,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly FactureRepository $invoiceRepository,
         private readonly TicketRepository $ticketRepository,
         private readonly PayboxFactory $payboxFactory,
         private readonly EventActionHelper $eventActionHelper,
@@ -38,24 +38,23 @@ final class PaymentAction extends AbstractController
     public function __invoke($eventSlug, Request $request): Response
     {
         $event = $this->eventActionHelper->getEvent($eventSlug);
-        $invoiceRepository = $this->invoiceRepository;
 
         $invoiceRef = (string) $request->request->get('invoiceRef', $request->query->get('invoiceRef'));
 
-        $invoice = $invoiceRepository->getByReference($invoiceRef);
+        $facture = $this->invoiceRepository->getByReference($invoiceRef);
 
-        if ($invoice === null) {
+        if ($facture === null) {
             throw $this->createNotFoundException(sprintf('Could not find invoice with reference "%s"', $invoiceRef));
         }
 
-        if ($invoice->getStatus() === Ticket::STATUS_PAID) {
+        if ($facture->etat === Ticket::STATUS_PAID) {
             $this->logger->warning(
                 sprintf('Invoice %s already paid, cannot show the paymentAction', $invoiceRef),
             );
             return $this->render('event/ticket/payment_already_done.html.twig', ['event' => $event]);
         }
 
-        $amount = $invoice->getAmount();
+        $amount = $facture->montant;
         if (false === $event->hasPricesDefinedWithVat()) {
             $amount = Vat::getRoundedWithVatPriceFromPriceWithoutVat($amount, Utils::TICKETING_VAT_RATE);
         }
@@ -63,26 +62,26 @@ final class PaymentAction extends AbstractController
 
         $params = [
             'event' => $event,
-            'invoice' => $invoice,
+            'facture' => $facture,
             'amount' => $amount,
             'tickets' => $this->ticketRepository->getByInvoiceWithDetail(
-                $invoice,
+                $facture,
             ),
         ];
 
-        if ($invoice->isFree()) {
-            $invoice->setStatus(Ticket::STATUS_PAID);
-            $invoice->setInvoiceDate(new \DateTime('now'));
-            $invoice->setPaymentDate(new \DateTime('now'));
-            $invoice->setInvoice(true);
-            $invoice->setPaymentType(Ticket::PAYMENT_NONE);
+        if ($facture->estGratuite()) {
+            $facture->etat = Ticket::STATUS_PAID;
+            $facture->dateFacture = new \DateTime('now');
+            $facture->dateReglement = new \DateTime('now');
+            $facture->facturation = true;
+            $facture->typeReglement = Ticket::PAYMENT_NONE;
 
-            $invoiceRepository->save($invoice);
+            $this->invoiceRepository->save($facture);
 
-            $this->invoiceMailer->send($invoice->getReference());
+            $this->invoiceMailer->send($facture->reference);
 
             $ticketRepository = $this->ticketRepository;
-            $tickets = $ticketRepository->getByInvoiceWithDetail($invoice);
+            $tickets = $ticketRepository->getByInvoiceWithDetail($facture);
 
             /** @var Ticket $ticket */
             foreach ($tickets as $ticket) {
@@ -95,11 +94,11 @@ final class PaymentAction extends AbstractController
                     return 1;
                 });
             }
-        } elseif ($invoice->getPaymentType() === Ticket::PAYMENT_CREDIT_CARD) {
-            $params['paybox'] = $this->payboxFactory->createPayboxForTicket($invoice, $event, $amount);
-        } elseif ($invoice->getPaymentType() === Ticket::PAYMENT_BANKWIRE) {
+        } elseif ($facture->typeReglement === Ticket::PAYMENT_CREDIT_CARD) {
+            $params['paybox'] = $this->payboxFactory->createPayboxForTicket($facture, $event, $amount);
+        } elseif ($facture->typeReglement === Ticket::PAYMENT_BANKWIRE) {
             $bankAccountFactory = new BankAccountFactory();
-            $params['bankAccount'] = $bankAccountFactory->createApplyableAt($invoice->getinvoiceDate());
+            $params['bankAccount'] = $bankAccountFactory->createApplyableAt($facture->dateFacture);
 
             // For bankwire, companies need to retrieve the invoice
             $this->invoiceMailer->send($invoiceRef);
