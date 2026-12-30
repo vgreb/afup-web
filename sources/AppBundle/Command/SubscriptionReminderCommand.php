@@ -8,15 +8,17 @@ use AppBundle\Association;
 use AppBundle\Association\CompanyMembership\CompanyReminderFactory;
 use AppBundle\Association\MembershipReminderInterface;
 use AppBundle\Association\MemberType;
+use AppBundle\Association\Entity\Repository\SponsoringAnnuelRepository;
 use AppBundle\Association\Entity\Repository\SubscriptionReminderLogRepository;
+use AppBundle\Association\Entity\SponsoringAnnuel;
 use AppBundle\Association\Model\Repository\UserRepository;
+use AppBundle\Association\Model\User;
 use AppBundle\Association\UserMembership\Reminder15DaysAfterEnd;
 use AppBundle\Association\UserMembership\Reminder15DaysBeforeEnd;
 use AppBundle\Association\UserMembership\Reminder7DaysBeforeEnd;
 use AppBundle\Association\UserMembership\ReminderDDay;
 use AppBundle\Association\UserMembership\UserReminderFactory;
 use AppBundle\Email\Mailer\Mailer;
-use CCMBenchmark\Ting\Repository\CollectionInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -28,6 +30,7 @@ class SubscriptionReminderCommand extends Command
         private readonly Mailer $mailer,
         private readonly SubscriptionReminderLogRepository $subscriptionReminderLogRepository,
         private readonly UserRepository $userRepository,
+        private readonly SponsoringAnnuelRepository $sponsoringAnnuelRepository,
     ) {
         parent::__construct();
     }
@@ -59,6 +62,12 @@ class SubscriptionReminderCommand extends Command
         $dryRun = $input->getOption('dry-run');
 
         $today = new \DateTimeImmutable();
+
+        // Pas de relance de cotisation pendant un sponsoring : son renouvellement a ses propres rappels.
+        $sponsorIds = array_map(
+            static fn(SponsoringAnnuel $sponsoring): int => $sponsoring->entreprise->id,
+            $this->sponsoringAnnuelRepository->findEnCours($today),
+        );
 
         $reminders = [
             'in 15 days' => [
@@ -94,24 +103,30 @@ class SubscriptionReminderCommand extends Command
 
 
             $reminder = $companyFactory->getReminder($details['company']);
-            $users = $this->userRepository->getUsersByEndOfMembership($details['date'], MemberType::MemberCompany);
-            $output->writeln(sprintf('<info>%s entreprises</info>', $users->count()));
+            $users = [];
+            /** @var User $user */
+            foreach ($this->userRepository->getUsersByEndOfMembership($details['date'], MemberType::MemberCompany) as $user) {
+                if (!in_array((int) $user->getCompanyId(), $sponsorIds, true)) {
+                    $users[] = $user;
+                }
+            }
+            $output->writeln(sprintf('<info>%s entreprises</info>', count($users)));
             $this->handleReminders($output, $reminder, $users, $dryRun);
         }
 
         return Command::SUCCESS;
     }
 
+    /**
+     * @param iterable<User> $users
+     */
     private function handleReminders(
         OutputInterface $output,
         MembershipReminderInterface $reminder,
-        CollectionInterface $users,
+        iterable $users,
         $dryRun = true,
     ): void {
         foreach ($users as $user) {
-            /**
-             * @var $user Association\Model\User
-             */
             $output->writeln($user->getEmail());
             if ($dryRun === false) {
                 $reminder->sendReminder($user);

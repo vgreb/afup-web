@@ -86,16 +86,26 @@ readonly class MembershipFeeService
         return $this->membershipFeeRepository->getLatestByUserTypeAndId($typePersonne, $idPersonne);
     }
 
-    public function getNextSubscriptionExpiration(?Cotisation $cotisation = null): DateTime
+    /**
+     * Fin d'adhésion d'une personne, sponsoring annuel compris
+     */
+    public function getFinAdhesion(MemberType $typePersonne, int $idPersonne): ?DateTime
+    {
+        return $this->membershipFeeRepository->getFinAdhesion($typePersonne, $idPersonne);
+    }
+
+    /**
+     * Fin de la prochaine cotisation, qui prend la suite de l'adhésion en cours
+     */
+    public function getNextSubscriptionExpiration(?DateTime $finAdhesion = null): DateTime
     {
         $now = $this->clock->now();
         $base = clone $now;
-        $endDate = $cotisation?->dateFin;
 
-        if ($endDate !== null) {
+        if ($finAdhesion instanceof DateTime) {
             // La date de fin est stockée en UTC.
             // On la ramène dans le bon fuseau horaire avant de la modifier.
-            $endSubscription = (clone $endDate)
+            $endSubscription = (clone $finAdhesion)
                 ->setTimezone($now->getTimezone())
                 ->setTime(23, 59, 59);
 

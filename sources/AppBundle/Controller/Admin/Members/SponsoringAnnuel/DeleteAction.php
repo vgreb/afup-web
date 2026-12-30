@@ -6,6 +6,7 @@ namespace AppBundle\Controller\Admin\Members\SponsoringAnnuel;
 
 use AppBundle\Association\Entity\Repository\CompanyMemberRepository;
 use AppBundle\Association\Entity\Repository\SponsoringAnnuelRepository;
+use AppBundle\Association\SponsoringAnnuel\AdhesionSponsors;
 use AppBundle\AuditLog\Audit;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -17,6 +18,7 @@ final class DeleteAction extends SponsoringAnnuelController
         CompanyMemberRepository $companyMemberRepository,
         SponsoringAnnuelRepository $sponsoringAnnuelRepository,
         private readonly Audit $audit,
+        private readonly AdhesionSponsors $adhesionSponsors,
     ) {
         parent::__construct($companyMemberRepository, $sponsoringAnnuelRepository);
     }
@@ -33,6 +35,7 @@ final class DeleteAction extends SponsoringAnnuelController
         $sponsoring = $this->getSponsoring($entreprise, $sponsoringId);
         $description = $this->describe($sponsoring);
         $this->sponsoringAnnuelRepository->delete($sponsoring);
+        $this->adhesionSponsors->recalculer($entreprise);
         $this->audit->log('Suppression du sponsoring ' . $sponsoringId . ' : ' . $description);
         $this->addFlash('notice', 'Le sponsoring a été supprimé');
 

@@ -48,10 +48,21 @@ final class IndexAction extends AbstractController
         $now = new \DateTime('now');
         $isSubjectedToVat = Vat::isSubjectedToVat($now);
 
-        if (!$cotisation instanceof Cotisation) {
+        $finAdhesion = $user->getCompanyId() > 0
+            ? $this->membershipFeeService->getFinAdhesion(MemberType::MemberCompany, $user->getCompanyId())
+            : $cotisation?->dateFin;
+        $endSubscription = $this->membershipFeeService->getNextSubscriptionExpiration($finAdhesion);
+
+        if ($finAdhesion > $cotisation?->dateFin) {
+            $message = sprintf(
+                'Grâce à son sponsoring annuel, votre entreprise est membre jusqu\'au %s. <br />
+        Si vous renouvelez votre cotisation maintenant, celle-ci sera valable jusqu\'au %s.',
+                $finAdhesion->format('d/m/Y'),
+                $endSubscription->format('d/m/Y'),
+            );
+        } elseif (!$cotisation instanceof Cotisation) {
             $message = '';
         } else {
-            $endSubscription = $this->membershipFeeService->getNextSubscriptionExpiration($cotisation);
             $message = sprintf(
                 'Votre dernière cotisation -- %s € -- est valable jusqu\'au %s. <br />
         Si vous renouvelez votre cotisation maintenant, celle-ci sera valable jusqu\'au %s.',

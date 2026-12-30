@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AppBundle\Association\Model\Repository;
 
+use AppBundle\Association\Entity\Repository\SponsoringAnnuelRepository;
 use AppBundle\Association\Genre;
 use AppBundle\Association\MemberType;
 use AppBundle\Association\Entity\CompanyMember;
@@ -370,6 +371,7 @@ class UserRepository extends Repository implements MetadataInitializer, UserProv
             ->from('afup_personnes_physiques app')
             ->join('LEFT', 'afup_personnes_morales apm', 'apm.id = app.id_personne_morale')
             ->join('LEFT', 'afup_cotisations ac', 'ac.type_personne = IF(apm.id IS NULL, 0, 1) AND ac.id_personne = IFNULL(apm.id, app.id)')
+            ->joinSubSelect('LEFT', SponsoringAnnuelRepository::FINS_ADHESION, 'sponsor', 'sponsor.id_entreprise = apm.id')
             ->groupBy(['app.`id`'])
         ;
 
@@ -388,7 +390,7 @@ class UserRepository extends Repository implements MetadataInitializer, UserProv
                 'app.`slack_invite_status`', 'app.`slack_alternate_email`', 'app.`needs_up_to_date_membership`',
                 'app.`nearest_office`', 'app.`last_login`',
                 'MD5(CONCAT(app.`id`, \'_\', app.`email`, \'_\', app.`login`)) as hash',
-                "MAX(ac.date_fin) AS lastsubcription",
+                SponsoringAnnuelRepository::FIN_ADHESION . ' AS lastsubcription',
                 'apm.`raison_sociale` AS company_name',
                 'apm.`max_members` AS company_max_members',
             ]);
@@ -453,7 +455,7 @@ class UserRepository extends Repository implements MetadataInitializer, UserProv
         $queryBuilder = $this->getQueryBuilderWithSubscriptions();
         $queryBuilder
             ->where('app.`etat` = :status')
-            ->having('MAX(ac.`date_fin`) BETWEEN :start AND :end')
+            ->having(SponsoringAnnuelRepository::FIN_ADHESION . ' BETWEEN :start AND :end')
         ;
 
         $this->addUserTypeCondition($queryBuilder, $userType);

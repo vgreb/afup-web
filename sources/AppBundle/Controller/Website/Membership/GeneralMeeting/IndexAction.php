@@ -10,7 +10,6 @@ use AppBundle\AssembleeGenerale\Entity\Repository\QuestionRepository;
 use AppBundle\AssembleeGenerale\Entity\Repository\VoteRepository;
 use AppBundle\AssembleeGenerale\Enum\VoteValeur;
 use AppBundle\AssembleeGenerale\ReportListBuilder;
-use AppBundle\Association\UserMembership\UserService;
 use AppBundle\AuditLog\Audit;
 use AppBundle\AssembleeGenerale\Dto\Attendee;
 use AppBundle\AssembleeGenerale\Entity\Repository\PresenceRepository;
@@ -28,7 +27,6 @@ final class IndexAction extends AbstractController
 {
     public function __construct(
         private readonly ViewRenderer $view,
-        private readonly UserService $userService,
         private readonly AssembleeGeneraleRepository $assembleGeneraleRepository,
         private readonly PresenceRepository $presenceRepository,
         private readonly QuestionRepository $questionRepository,
@@ -40,15 +38,14 @@ final class IndexAction extends AbstractController
 
     public function __invoke(Request $request): Response
     {
-        $userService = $this->userService;
         $user = $this->authentication->getAfupUser();
         $title = 'Présence prochaine AG';
         $latestDate = $this->presenceRepository->getLatestAttendanceDate();
         Assert::notNull($latestDate);
         $generalMeetingPlanned = $this->assembleGeneraleRepository->hasPlanned();
 
-        $cotisation = $userService->getLastSubscription($user);
-        $needsMembersheepFeePayment = $latestDate->getTimestamp() > strtotime("+14 day", $cotisation->dateFin->getTimestamp());
+        $finAdhesion = $user->getLastSubscription();
+        $needsMembersheepFeePayment = $finAdhesion === null || $latestDate->getTimestamp() > strtotime("+14 day", $finAdhesion->getTimestamp());
 
         if ($needsMembersheepFeePayment) {
             return $this->view->render('admin/association/membership/generalmeeting_membersheepfee.html.twig', [

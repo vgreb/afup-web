@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AppBundle\Veille\Entity\Repository;
 
+use AppBundle\Association\Entity\Repository\SponsoringAnnuelRepository;
 use AppBundle\Veille\Entity\NewsletterInscription;
 use AppBundle\Association\Entity\Utilisateur;
 use AppBundle\Association\Model\User;
@@ -60,18 +61,19 @@ class NewsletterInscriptionRepository extends EntityRepository
 
     private function getAllSubscriptionsWithUserQuery(): string
     {
-        return 'SELECT app.login, app.email, app.nom, app.prenom, MAX(ac.date_fin) AS lastsubscription, ats.subscription_date, ats.id, ats.user_id
+        return 'SELECT app.login, app.email, app.nom, app.prenom, ' . SponsoringAnnuelRepository::FIN_ADHESION . ' AS lastsubscription, ats.subscription_date, ats.id, ats.user_id
             FROM afup_techletter_subscriptions ats
             LEFT JOIN afup_personnes_physiques app ON app.id = ats.user_id
             LEFT JOIN afup_personnes_morales apm ON apm.id = app.id_personne_morale
             LEFT JOIN afup_cotisations ac ON ac.type_personne = IF(apm.id IS NULL, 0, 1) AND ac.id_personne = IFNULL(apm.id, app.id)
+            LEFT JOIN (' . SponsoringAnnuelRepository::FINS_ADHESION . ') sponsor ON sponsor.id_entreprise = apm.id
             LEFT JOIN (
               SELECT afup_techletter_unsubscriptions.email, MAX(afup_techletter_unsubscriptions.unsubscription_date) as max_unsubscriptions_date
               FROM afup_techletter_unsubscriptions
               GROUP BY afup_techletter_unsubscriptions.email
             ) as latest_unsubscriptions ON (app.email = latest_unsubscriptions.email AND latest_unsubscriptions.max_unsubscriptions_date > ats.subscription_date)
             WHERE latest_unsubscriptions.email IS NULL
-            AND ac.date_fin > UNIX_TIMESTAMP()
+            AND (ac.date_fin > UNIX_TIMESTAMP() OR sponsor.fin_adhesion > UNIX_TIMESTAMP())
             GROUP BY app.id';
     }
 
@@ -86,13 +88,14 @@ class NewsletterInscriptionRepository extends EntityRepository
             LEFT JOIN afup_personnes_physiques app ON app.id = ats.user_id
             LEFT JOIN afup_personnes_morales apm ON apm.id = app.id_personne_morale
             LEFT JOIN afup_cotisations ac ON ac.type_personne = IF(apm.id IS NULL, 0, 1) AND ac.id_personne = IFNULL(apm.id, app.id)
+            LEFT JOIN (' . SponsoringAnnuelRepository::FINS_ADHESION . ') sponsor ON sponsor.id_entreprise = apm.id
             LEFT JOIN (
               SELECT afup_techletter_unsubscriptions.email, MAX(afup_techletter_unsubscriptions.unsubscription_date) as max_unsubscriptions_date
               FROM afup_techletter_unsubscriptions
               GROUP BY afup_techletter_unsubscriptions.email
             ) as latest_unsubscriptions ON (app.email = latest_unsubscriptions.email AND latest_unsubscriptions.max_unsubscriptions_date > ats.subscription_date)
             WHERE latest_unsubscriptions.email IS NULL
-            AND ac.date_fin > UNIX_TIMESTAMP()
+            AND (ac.date_fin > UNIX_TIMESTAMP() OR sponsor.fin_adhesion > UNIX_TIMESTAMP())
             GROUP BY app.id',
         );
     }

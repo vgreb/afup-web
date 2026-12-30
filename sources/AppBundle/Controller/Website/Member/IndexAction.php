@@ -11,9 +11,7 @@ use AppBundle\Association\CompanyMembership\AnnuaireEntreprisesLoader;
 use AppBundle\Association\Form\NearestOfficeType;
 use AppBundle\Association\Entity\Repository\CompanyMemberRepository;
 use AppBundle\Association\UserMembership\BadgesComputer;
-use AppBundle\Association\UserMembership\UserService;
 use AppBundle\AssembleeGenerale\Entity\Repository\PresenceRepository;
-use AppBundle\MembershipFee\Entity\Cotisation;
 use AppBundle\Security\Authentication;
 use AppBundle\Veille\Entity\Repository\NewsletterInscriptionRepository;
 use AppBundle\Twig\ViewRenderer;
@@ -28,7 +26,6 @@ final class IndexAction extends AbstractController
         private readonly ViewRenderer $view,
         private readonly AssembleeGeneraleRepository $assembleGeneraleRepository,
         private readonly PresenceRepository $presenceRepository,
-        private readonly UserService $userService,
         private readonly QuestionRepository $questionRepository,
         private readonly BadgesComputer $badgesComputer,
         private readonly NewsletterInscriptionRepository $newsletterInscriptionRepository,
@@ -41,14 +38,6 @@ final class IndexAction extends AbstractController
     public function __invoke(): Response
     {
         $user = $this->authentication->getAfupUser();
-        $userService = $this->userService;
-        $cotisation = $userService->getLastSubscription($user);
-
-        $dateFinCotisation = null;
-        if ($cotisation instanceof Cotisation) {
-            $dateFinCotisation = $cotisation->dateFin;
-        }
-
         $daysBeforeMembershipExpiration = $user->getDaysBeforeMembershipExpiration();
 
         $latestDate = $this->assembleGeneraleRepository->getLatestDate();
@@ -92,7 +81,7 @@ final class IndexAction extends AbstractController
             'office_label' => $user->getNearestOfficeLabel($this->antenneRepository),
             'has_general_meeting_planned' => $hasGeneralMeetingPlanned,
             'has_user_rspved_to_next_general_meeting' => $this->presenceRepository->hasUserRspvedToLastGeneralMeeting($user),
-            'membershipfee_end_date' => $dateFinCotisation,
+            'membershipfee_end_date' => $user->getLastSubscription(),
             'display_link_to_general_meeting_vote' => $displayLinkToGeneralMeetingVote,
         ]);
     }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AppBundle\Tests\MembershipFee;
 
 use AppBundle\Association\MemberType;
-use AppBundle\MembershipFee\Entity\Cotisation;
 use AppBundle\MembershipFee\Entity\Repository\CotisationRepository;
 use AppBundle\MembershipFee\MembershipFeeService;
 use AppBundle\MembershipFee\OnlinePaymentHandler;
@@ -54,10 +53,7 @@ final class MembershipFeeServiceTest extends TestCase
 
         $membershipFeeService = new MembershipFeeService($membershipFeeRepository, new MockClock($now ?? new \DateTimeImmutable()));
 
-        $membershipFee = new Cotisation();
-        $membershipFee->dateFin = new \DateTime('@' . $dateFin->format('U'));
-
-        $actual = $membershipFeeService->getNextSubscriptionExpiration($membershipFee);
+        $actual = $membershipFeeService->getNextSubscriptionExpiration(new \DateTime('@' . $dateFin->format('U')));
 
         self::assertEquals($expected->format('Y-m-d'), $actual->format('Y-m-d'));
     }

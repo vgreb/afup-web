@@ -8,6 +8,7 @@ use AppBundle\Association\Entity\Repository\SponsoringAnnuelRepository;
 use AppBundle\Association\Enum\NiveauSponsoring;
 use AppBundle\Association\Enum\RappelRenouvellement;
 use AppBundle\Association\SponsoringAnnuel\SponsoringAnnuelAvantageGroup;
+use AppBundle\Doctrine\Type\UnixTimestampType;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -28,6 +29,13 @@ class SponsoringAnnuel
     /** @var Collection<int, SponsoringAnnuelAvantage> */
     #[ORM\OneToMany(targetEntity: SponsoringAnnuelAvantage::class, mappedBy: 'sponsoring', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $avantages;
+
+    /**
+     * Fin de l'adhésion de l'entreprise grâce à ce sponsoring, mois de cotisation reportés compris.
+     * Renseignée par AdhesionSponsors, nulle avant le premier calcul.
+     */
+    #[ORM\Column(name: 'fin_adhesion', type: UnixTimestampType::NAME, nullable: true)]
+    public ?\DateTime $finAdhesion = null;
 
     #[ORM\Column(name: 'rappel_j45_envoye_le', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $rappelJ45EnvoyeLe = null;

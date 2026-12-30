@@ -14,6 +14,22 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class SponsoringAnnuelRepository extends EntityRepository
 {
+    /**
+     * Fin d'adhésion apportée à chaque entreprise par ses sponsorings déjà commencés, à joindre aux requêtes
+     * qui lisent afup_cotisations sous l'alias `sponsor` (une ligne par entreprise au plus).
+     */
+    public const string FINS_ADHESION = '
+        SELECT id_personne_morale AS id_entreprise, MAX(fin_adhesion) AS fin_adhesion
+        FROM afup_sponsoring_annuel
+        WHERE date_debut <= CURDATE()
+        GROUP BY id_personne_morale
+    ';
+
+    /**
+     * Fin d'adhésion : la plus tardive entre les cotisations (`ac`) et les sponsorings (`sponsor`), NULL sans aucun des deux.
+     */
+    public const string FIN_ADHESION = 'NULLIF(GREATEST(COALESCE(MAX(ac.date_fin), 0), COALESCE(MAX(sponsor.fin_adhesion), 0)), 0)';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, SponsoringAnnuel::class);

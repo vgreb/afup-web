@@ -6,7 +6,6 @@ namespace AppBundle\MembershipFee;
 
 use AppBundle\Association\MemberType;
 use AppBundle\Controller\Admin\Membership\MembershipFeePayment;
-use AppBundle\MembershipFee\Entity\Cotisation;
 
 class OnlinePaymentHandler
 {
@@ -48,14 +47,14 @@ class OnlinePaymentHandler
             [$ref, $date, $typePersonne, $idPersonne, $reste] = explode('-', $cmd, 5);
             $dateDebut = mktime(0, 0, 0, (int) substr($date, 2, 2), (int) substr($date, 0, 2), (int) substr($date, 4, 4));
 
-            $cotisation = $this->membershipFeeService->getLatestByUserTypeAndId(MemberType::from((int) $typePersonne), (int) $idPersonne);
-            $dateFinPrecedente = !$cotisation instanceof Cotisation ? 0 : $cotisation->dateFin->getTimestamp();
+            $finAdhesion = $this->membershipFeeService->getFinAdhesion(MemberType::from((int) $typePersonne), (int) $idPersonne);
+            $dateFinPrecedente = $finAdhesion?->getTimestamp() ?? 0;
 
             if ($dateFinPrecedente > 0) {
                 $dateDebut = strtotime('+1day', $dateFinPrecedente);
             }
 
-            $dateFin = $this->membershipFeeService->getNextSubscriptionExpiration($cotisation)->getTimestamp();
+            $dateFin = $this->membershipFeeService->getNextSubscriptionExpiration($finAdhesion)->getTimestamp();
             $this->membershipFeeService->ajouter(
                 MemberType::from((int) $typePersonne),
                 (int) $idPersonne,

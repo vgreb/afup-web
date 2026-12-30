@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AppBundle\Association\Entity\Repository;
 
 use AppBundle\Association\Entity\CompanyMember;
+use AppBundle\Association\Entity\SponsoringAnnuel;
 use AppBundle\Association\Enum\PersonneMoraleEtat;
 use AppBundle\Association\MemberType;
 use AppBundle\Doctrine\EntityRepository;
@@ -95,7 +96,7 @@ final class CompanyMemberRepository extends EntityRepository
     }
 
     /**
-     * Contrairement à find(), renseigne la date de fin de dernière cotisation (lastSubscription).
+     * Contrairement à find(), renseigne la date de fin d'adhésion, par cotisation ou sponsoring annuel (lastSubscription).
      */
     public function findWithLastSubscription(int $id): ?CompanyMember
     {
@@ -265,16 +266,18 @@ final class CompanyMemberRepository extends EntityRepository
     private function createQueryBuilderWithLastSubscription(): QueryBuilder
     {
         return $this->createQueryBuilder('c')
-            ->select('c', 'MAX(f.dateFin) AS lastSubscription')
+            ->select('c', 'MAX(f.dateFin) AS finCotisation', 'MAX(s.finAdhesion) AS finSponsoring')
             ->leftJoin(Cotisation::class, 'f', 'WITH', 'f.typePersonne = :memberType AND f.idPersonne = c.id')
+            ->leftJoin(SponsoringAnnuel::class, 's', 'WITH', 's.entreprise = c AND s.dateDebut <= CURRENT_DATE()')
             ->setParameter('memberType', MemberType::MemberCompany)
             ->groupBy('c.id');
     }
 
     /**
-     * Les lignes sont de la forme [0 => CompanyMember, 'lastSubscription' => timestamp Unix|null].
+     * Les lignes sont de la forme [0 => CompanyMember, 'finCotisation' => timestamp Unix|null, 'finSponsoring' => timestamp Unix|null].
+     * L'adhésion se termine à la plus tardive des deux dates.
      *
-     * @param list<array{0: CompanyMember, lastSubscription: mixed}> $rows
+     * @param list<array{0: CompanyMember, finCotisation: mixed, finSponsoring: mixed}> $rows
      *
      * @return list<CompanyMember>
      */
@@ -283,13 +286,17 @@ final class CompanyMemberRepository extends EntityRepository
         $companies = [];
         foreach ($rows as $row) {
             $company = $row[0];
-            $lastSubscription = $row['lastSubscription'];
-            if (null !== $lastSubscription && !is_numeric($lastSubscription)) {
-                throw new \UnexpectedValueException('Unexpected non-numeric value.');
+            $fins = [];
+            foreach ([$row['finCotisation'], $row['finSponsoring']] as $fin) {
+                if ($fin === null) {
+                    continue;
+                }
+                if (!is_numeric($fin)) {
+                    throw new \UnexpectedValueException('Unexpected non-numeric value.');
+                }
+                $fins[] = (int) $fin;
             }
-            $company->lastSubscription = $lastSubscription !== null
-                ? new \DateTimeImmutable('@' . (int) $lastSubscription)
-                : null;
+            $company->lastSubscription = $fins !== [] ? new \DateTimeImmutable('@' . max($fins)) : null;
             $companies[] = $company;
         }
 

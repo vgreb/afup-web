@@ -238,9 +238,16 @@ INNER JOIN afup_personnes_physiques app ON app.id_personne_morale = ac.id_person
 WHERE date_fin >= :date
 AND type_personne = 1
 AND etat = 1
+UNION SELECT app.id
+FROM afup_sponsoring_annuel sponsoring
+INNER JOIN afup_personnes_physiques app ON app.id_personne_morale = sponsoring.id_personne_morale
+WHERE sponsoring.fin_adhesion >= :date
+AND sponsoring.date_debut <= :jour
+AND app.etat = 1
 SQL
         );
         $query->bindValue('date', $date->getTimestamp() - 14 * 86400);
+        $query->bindValue('jour', $date->format('Y-m-d'));
 
         return array_map(static fn(array $row): int => (int) $row['id'], $query->executeQuery()->fetchAllAssociative());
     }

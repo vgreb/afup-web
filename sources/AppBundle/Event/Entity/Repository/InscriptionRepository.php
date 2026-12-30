@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AppBundle\Event\Entity\Repository;
 
+use AppBundle\Association\Entity\Repository\SponsoringAnnuelRepository;
 use AppBundle\Doctrine\EntityRepository;
 use AppBundle\Event\Entity\Inscription;
 use AppBundle\Event\Entity\TicketEventType;
@@ -201,13 +202,17 @@ final class InscriptionRepository extends EntityRepository
     {
         $sql = 'SELECT ticket.id,
         CASE WHEN ticket.id_member IS NOT NULL
-        THEN (SELECT MAX(ac.date_fin) AS last_subscription
-              FROM afup_cotisations ac
-              WHERE ac.type_personne = ticket.member_type AND ac.id_personne = ticket.id_member)
-        ELSE (SELECT MAX(ac.date_fin) AS last_subscription
+        THEN NULLIF(GREATEST(
+              COALESCE((SELECT MAX(ac.date_fin) FROM afup_cotisations ac
+                WHERE ac.type_personne = ticket.member_type AND ac.id_personne = ticket.id_member), 0),
+              COALESCE((SELECT sponsor.fin_adhesion FROM (' . SponsoringAnnuelRepository::FINS_ADHESION . ') sponsor
+                WHERE ticket.member_type = 1 AND sponsor.id_entreprise = ticket.id_member), 0)
+            ), 0)
+        ELSE (SELECT ' . SponsoringAnnuelRepository::FIN_ADHESION . ' AS last_subscription
               FROM afup_personnes_physiques app
               LEFT JOIN afup_personnes_morales apm ON apm.id = app.id_personne_morale
               LEFT JOIN afup_cotisations ac ON ac.type_personne = IF(apm.id IS NULL, 0, 1) AND ac.id_personne = IFNULL(apm.id, app.id)
+              LEFT JOIN (' . SponsoringAnnuelRepository::FINS_ADHESION . ') sponsor ON sponsor.id_entreprise = apm.id
               WHERE app.email = ticket.email
               GROUP BY app.id)
         END AS last_subscription

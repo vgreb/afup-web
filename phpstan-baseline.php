@@ -1382,32 +1382,8 @@ $ignoreErrors[] = [
 	'path' => __DIR__ . '/sources/AppBundle/Command/RegistrationsExporterCommand.php',
 ];
 $ignoreErrors[] = [
-	'message' => '#^Cannot call method getEmail\\(\\) on mixed\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Command/SubscriptionReminderCommand.php',
-];
-$ignoreErrors[] = [
 	'message' => '#^Method AppBundle\\\\Command\\\\SubscriptionReminderCommand\\:\\:handleReminders\\(\\) has parameter \\$dryRun with no type specified\\.$#',
 	'identifier' => 'missingType.parameter',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Command/SubscriptionReminderCommand.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Method AppBundle\\\\Command\\\\SubscriptionReminderCommand\\:\\:handleReminders\\(\\) has parameter \\$users with generic interface CCMBenchmark\\\\Ting\\\\Repository\\\\CollectionInterface but does not specify its types\\: T$#',
-	'identifier' => 'missingType.generics',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Command/SubscriptionReminderCommand.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$messages of method Symfony\\\\Component\\\\Console\\\\Output\\\\OutputInterface\\:\\:writeln\\(\\) expects iterable\\<string\\>\\|string, mixed given\\.$#',
-	'identifier' => 'argument.type',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Command/SubscriptionReminderCommand.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Parameter \\#1 \\$user of method AppBundle\\\\Association\\\\MembershipReminderInterface\\:\\:sendReminder\\(\\) expects AppBundle\\\\Association\\\\NotifiableInterface, mixed given\\.$#',
-	'identifier' => 'argument.type',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Command/SubscriptionReminderCommand.php',
 ];
@@ -3101,18 +3077,6 @@ $ignoreErrors[] = [
 	'message' => '#^Cannot access offset \'presence\' on mixed\\.$#',
 	'identifier' => 'offsetAccess.nonOffsetAccessible',
 	'count' => 2,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Website/Membership/GeneralMeeting/IndexAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot access property \\$dateFin on AppBundle\\\\MembershipFee\\\\Entity\\\\Cotisation\\|null\\.$#',
-	'identifier' => 'property.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/Controller/Website/Membership/GeneralMeeting/IndexAction.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getTimestamp\\(\\) on DateTime\\|null\\.$#',
-	'identifier' => 'method.nonObject',
-	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/Controller/Website/Membership/GeneralMeeting/IndexAction.php',
 ];
 $ignoreErrors[] = [
@@ -4912,12 +4876,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
 	'message' => '#^Cannot access property \\$id on AppBundle\\\\MembershipFee\\\\Entity\\\\Cotisation\\|null\\.$#',
 	'identifier' => 'property.nonObject',
-	'count' => 1,
-	'path' => __DIR__ . '/sources/AppBundle/MembershipFee/OnlinePaymentHandler.php',
-];
-$ignoreErrors[] = [
-	'message' => '#^Cannot call method getTimestamp\\(\\) on DateTime\\|null\\.$#',
-	'identifier' => 'method.nonObject',
 	'count' => 1,
 	'path' => __DIR__ . '/sources/AppBundle/MembershipFee/OnlinePaymentHandler.php',
 ];

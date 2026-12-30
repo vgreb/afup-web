@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AppBundle\MembershipFee\Entity\Repository;
 
+use AppBundle\Association\Entity\SponsoringAnnuel;
 use AppBundle\Association\MemberType;
 use AppBundle\Controller\Admin\Membership\MembershipFeePayment;
 use AppBundle\Doctrine\EntityRepository;
@@ -23,7 +24,32 @@ class CotisationRepository extends EntityRepository
 
     public function getMembershipStartingDate(MemberType $typePersonne, int $idPersonne): DateTime
     {
-        return $this->getLatestByUserTypeAndId($typePersonne, $idPersonne)->dateFin ?? new DateTime();
+        return $this->getFinAdhesion($typePersonne, $idPersonne) ?? new DateTime();
+    }
+
+    /**
+     * Fin d'adhésion d'un membre : la plus tardive entre sa dernière cotisation et ses sponsorings annuels commencés.
+     */
+    public function getFinAdhesion(MemberType $typePersonne, int $idPersonne): ?DateTime
+    {
+        $finCotisation = $this->getLatestByUserTypeAndId($typePersonne, $idPersonne)?->dateFin;
+        if ($typePersonne !== MemberType::MemberCompany) {
+            return $finCotisation;
+        }
+
+        $sponsoring = $this->getEntityManager()->createQueryBuilder()
+            ->select('s')
+            ->from(SponsoringAnnuel::class, 's')
+            ->where('s.entreprise = :entreprise')
+            ->andWhere('s.dateDebut <= CURRENT_DATE()')
+            ->setParameter('entreprise', $idPersonne)
+            ->orderBy('s.finAdhesion', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+        $finSponsoring = $sponsoring instanceof SponsoringAnnuel ? $sponsoring->finAdhesion : null;
+
+        return max($finCotisation, $finSponsoring);
     }
 
     public function generateInvoiceNumber(): string

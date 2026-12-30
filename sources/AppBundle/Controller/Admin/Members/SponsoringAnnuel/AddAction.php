@@ -8,6 +8,7 @@ use AppBundle\Association\Entity\Repository\CompanyMemberRepository;
 use AppBundle\Association\Entity\Repository\SponsoringAnnuelRepository;
 use AppBundle\Association\Form\SponsoringAnnuelData;
 use AppBundle\Association\Form\SponsoringAnnuelType;
+use AppBundle\Association\SponsoringAnnuel\AdhesionSponsors;
 use AppBundle\AuditLog\Audit;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,6 +23,7 @@ final class AddAction extends SponsoringAnnuelController
         SponsoringAnnuelRepository $sponsoringAnnuelRepository,
         private readonly ClockInterface $clock,
         private readonly Audit $audit,
+        private readonly AdhesionSponsors $adhesionSponsors,
     ) {
         parent::__construct($companyMemberRepository, $sponsoringAnnuelRepository);
     }
@@ -40,6 +42,7 @@ final class AddAction extends SponsoringAnnuelController
         if ($form->isSubmitted() && $form->isValid()) {
             $sponsoring = $data->toSponsoring($entreprise);
             $this->sponsoringAnnuelRepository->save($sponsoring);
+            $this->adhesionSponsors->recalculer($entreprise);
             $this->audit->log('Ajout du sponsoring : ' . $this->describe($sponsoring));
             $this->addFlash('notice', 'Le sponsoring a été ajouté');
 

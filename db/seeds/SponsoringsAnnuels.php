@@ -34,6 +34,8 @@ class SponsoringsAnnuels extends AbstractSeed
                 'id_personne_morale' => $entreprise,
                 'date_debut' => date('Y-m-d', strtotime($debut)),
                 'date_fin' => date('Y-m-d', strtotime($fin)),
+                // Sans les mois de cotisation reportés, que la commande update-company-member-state ajoute.
+                'fin_adhesion' => strtotime($fin . ' 23:59:59'),
                 'niveau' => $niveau->value,
             ])->save();
 

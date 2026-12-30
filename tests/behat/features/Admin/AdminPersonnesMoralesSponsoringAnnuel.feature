@@ -81,3 +81,23 @@ Feature: Administration - Partie Personnes morales - sponsorings
     And I should not see an "input[type='submit']" element
     When I follow "Retour"
     Then I should see "Sponsorings de Helios Aerospace"
+
+  @reloadDbWithTestData
+  Scenario: Un sponsoring prolonge l'adhésion de l'entreprise
+    Given I am logged-in with the user "raoul" and the password "raoul"
+    When I am on "/member/membership-fee"
+    Then I should see "Votre dernière cotisation"
+    And I should not see "Grâce à son sponsoring annuel"
+    # Dates proposées par défaut : un an à partir d'aujourd'hui.
+    Given I am logged in as admin and on the Administration
+    And I follow "Personnes morales"
+    And I check "alsoDisplayInactive"
+    And I press "Filtrer"
+    And I follow the button of tooltip "Gérer les sponsorings de MyCorp"
+    And I follow "Ajouter"
+    And I select "Chocolat" from "sponsoring_annuel[niveau]"
+    And I press "Ajouter"
+    Then I should see "Le sponsoring a été ajouté"
+    Given I am logged-in with the user "raoul" and the password "raoul"
+    When I am on "/member/membership-fee"
+    Then I should see "Grâce à son sponsoring annuel, votre entreprise est membre jusqu'au"
